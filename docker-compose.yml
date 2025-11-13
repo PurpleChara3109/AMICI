@@ -1,0 +1,56 @@
+# @file docker-compose.yml
+# @brief Configuration Docker Compose pour l'application AMICI
+# @details Orchestration des services backend, frontend et LLM
+# @author AMICI Team
+# @version 1.0.0
+# @date 2025-11-13
+
+services: 
+  # @brief Service backend d'analyse de sentiments
+  backend-ai:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      # @details Port 8080 sur l'hôte mappe vers port 8080 du conteneur
+      - "8080:8080"
+    volumes:
+      # @brief Montage du code source pour développement
+      - ./backend:/app
+    environment:
+      # @brief Modèle utilisé pour l'analyse des sentiments
+      - MODEL_NAME=distilbert-base-uncased-finetuned-sst-2-english
+
+  # @brief Service frontend interface utilisateur
+  frontend-ui:
+    container_name: amici-frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      # @details Port 80 sur l'hôte mappe vers port 80 du conteneur
+      - "80:80"
+    depends_on:
+      # @brief Le frontend dépend du backend pour fonctionner
+      - backend-ai
+      - chatbot-llm
+
+  # @brief Service LLM local avec Ollama
+  # @details Fournit des modèles de langage locaux sans besoin d'API externe
+  chatbot-llm:
+    image: ollama/ollama:latest
+    container_name: chatbot_llm_service
+    ports:
+      # @details Port 11434 pour l'API Ollama
+      - "11434:11434"
+    environment:
+      # @brief Configuration CORS pour autoriser les requêtes cross-origin
+      # @details '*' autorise toutes les origines en développement
+      - OLLAMA_ORIGINS=*
+    volumes:
+      # @brief Volume persistant pour les modèles Ollama
+      - ollama_data:/root/.ollama
+
+# @brief Volumes nommés pour persistance des données
+volumes:
+  ollama_data:

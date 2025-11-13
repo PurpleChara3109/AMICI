@@ -1,0 +1,734 @@
+/**
+ * @file style.css
+ * @brief Feuille de styles pour l'interface AMICI
+ * @details Styles CSS pour l'application web responsive avec thème chaud (orange/or)
+ * @author AMICI Team
+ * @version 1.0.0
+ * @date 2025-11-13
+ */
+
+/* @brief Importation de la police Google Fonts Poppins */
+@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+
+/**
+ * @brief Réinitialisation des styles globaux
+ * @details Supprime les marges et espacements par défaut
+ */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+/**
+ * @brief Définition des variables CSS pour le thème sombre (par défaut)
+ * @details Palette de couleurs chaudes (orange, or, ambre)
+ */
+:root {
+  /* Dark theme colors - warm palette */
+  --text-color: #fff5f0;
+  --subheading-color: #ffb997;
+  --placeholder-color: #ffb997;
+  --primary-color: #1a1410;
+  --secondary-color: #2d2218;
+  --secondary-hover-color: #3a2f25;
+  --scrollbar-color: #8b6f47;
+  --accent-warm-1: #ff6b35;
+  --accent-warm-2: #f7931e;
+  --accent-warm-3: #ffa500;
+  --accent-warm-4: #ff8c42;
+}
+
+/**
+ * @brief Variables CSS pour le thème clair
+ * @details Variante claire de la palette chaude
+ */
+body.light-theme {
+  /* light theme colors - warm palette */
+  --text-color: #3a2f25;
+  --subheading-color: #d97b3e;
+  --placeholder-color: #c9885f;
+  --primary-color: #fef6f2;
+  --secondary-color: #ffe4cc;
+  --secondary-hover-color: #ffd4b0;
+  --scrollbar-color: #d9a277;
+}
+
+body {
+  /* @brief Couleur du texte et couleur de fond appliquées */
+  color: var(--text-color);
+  background: var(--primary-color);
+}
+
+/**
+ * @brief Conteneur principal de l'application
+ * @details Conteneur scrollable avec hauteur maximale calculée
+ */
+.container {
+  overflow: auto;
+  padding: 32px 0 60px;
+  max-height: calc(100vh - 127px);
+  scrollbar-color: var(--scrollbar-color) transparent;
+}
+
+/**
+ * @brief Disposition des éléments dans le conteneur
+ * @details Centre les contenus et applique le padding
+ */
+.container
+  :where(
+    .app-header,
+    .suggestions,
+    .message,
+    .prompt-wrapper,
+    .disclaimer-text
+  ) {
+  margin: 0 auto;
+  margin-bottom: 20px;
+  width: 1006%;
+  padding: 0 20px;
+  max-width: 980px;
+}
+
+/**
+ * @brief En-tête de l'application
+ * @details Titre principal avec gradient de couleurs chaudes
+ */
+.container .app-header {
+  margin-top: 4vh;
+}
+
+/**
+ * @brief Titre principal avec gradient warm colors
+ * @details Utilise un dégradé orange/or pour l'effet visuel
+ */
+.app-header .heading {
+  font-size: 3rem;
+  width: fit-content;
+  background: linear-gradient(to right, #ff6b35, #f7931e, #ffa500);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/**
+ * @brief Sous-titre avec couleur chaleureuse
+ */
+.app-header .sub-heading {
+  font-size: 2.6rem;
+  margin-top: -5px;
+  color: var(--subheading-color);
+}
+
+.chats-container .message img {
+  background-color: transparent;
+}
+
+/**
+ * @brief Liste des suggestions prédéfinies
+ * @details Affichage horizontal scrollable avec espacement
+ */
+.container .suggestions {
+  display: flex;
+  gap: 15px;
+  margin-top: 9.5vh;
+  list-style: none;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+/**
+ * @brief Masquage des suggestions et header en mode conversation
+ */
+body.chats-active .container :where(.app-header, .suggestions) {
+  display: none;
+}
+
+/**
+ * @brief Élément suggestion avec icône
+ * @details Carte interactive affichant une suggestion
+ */
+.suggestions .suggestions-item {
+  width: 228px;
+  padding: 18px;
+  flex-shrink: 0;
+  display: flex;
+  cursor: pointer;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  border-radius: 12px;
+  background: var(--secondary-color);
+  transition: 0.3 ease;
+}
+
+/**
+ * @brief Effet au survol des suggestions
+ */
+.suggestions .suggestions-item:hover {
+  background: var(--secondary-hover-color);
+}
+
+/**
+ * @brief Texte de la suggestion
+ */
+.suggestions .suggestions-item .text {
+  font-size: 1.1rem;
+}
+
+/**
+ * @brief Icônes des suggestions avec palette chaude
+ * @details Chaque suggestion a sa couleur d'accent
+ */
+.suggestions .suggestions-item span {
+  height: 45px;
+  width: 45px;
+  margin-top: 35px;
+  display: flex;
+  align-self: flex-end;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #ff6b35;
+  background: var(--primary-color);
+}
+
+.suggestions .suggestions-item:nth-child(2) span {
+  color: #f7931e;
+}
+.suggestions .suggestions-item:nth-child(3) span {
+  color: #ffa500;
+}
+.suggestions .suggestions-item:nth-child(4) span {
+  color: #ff8c42;
+}
+
+/**
+ * @brief Conteneur des messages de conversation
+ * @details Flex layout pour empiler les messages verticalement
+ */
+.container .chats-container {
+  display: flex;
+  gap: 20px;
+  flex-direction: column;
+}
+
+/**
+ * @brief Message de l'utilisateur ou du bot
+ * @details Structure commune pour afficher un message
+ */
+.chats-container .message {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+}
+
+/**
+ * @brief Avatar du bot avec gradient warm
+ * @details Icône avec animation lors du chargement
+ */
+.chats-container .bot-message .avatar {
+  height: 43px;
+  width: 43px;
+  flex-shrink: 0;
+  padding: 6px;
+  align-self: flex-start;
+  margin-right: -7px;
+  border-radius: 50%;
+  background: linear-gradient(to right, #ff6b35, #f7931e);
+  border: 1px solid var(--secondary-hover-color);
+}
+
+/**
+ * @brief Animation de rotation de l'avatar en mode chargement
+ */
+.chats-container .bot-message.loading .avatar {
+  animation: rotate 3s linear infinite;
+}
+
+/**
+ * @brief Animation de rotation
+ */
+@keyframes rotate {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/**
+ * @brief Texte du message
+ * @details Formatage du texte avec gestion des retours à la ligne
+ */
+.chats-container .message .message-text {
+  padding: 3px 16px;
+  word-wrap: break-word;
+  white-space: pre-line;
+}
+
+/**
+ * @brief Message du bot
+ * @details Alignement et espacement des messages du bot
+ */
+.chats-container .bot-message {
+  margin: 9px auto;
+}
+
+/**
+ * @brief Message de l'utilisateur
+ * @details Alignement à droite avec disposition en colonne
+ */
+.chats-container .user-message {
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+/**
+ * @brief Texte du message utilisateur
+ * @details Bulles de texte alignées à droite avec arrondis
+ */
+.chats-container .user-message .message-text {
+  padding: 12px 16px;
+  max-width: 75%;
+  border-radius: 13px 13px 3px 13px;
+  background: var(--secondary-color);
+}
+
+/**
+ * @brief Image attachée au message
+ * @details Prévisualisation de l'image envoyée
+ */
+.chats-container .user-message .img-attachment {
+  width: 50%;
+  margin-top: -7px;
+  border-radius: 13px 3px 13px 13px;
+}
+
+/**
+ * @brief Fichier attaché au message
+ * @details Affichage du fichier avec icône
+ */
+.chats-container .user-message .file-attachment {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 10px;
+  margin-top: -7px;
+  border-radius: 13px 3px 13px 13px;
+  background: var(--secondary-color);
+}
+
+/**
+ * @brief Icône du fichier attaché avec couleur warm
+ */
+.chats-container .user-message .file-attachment span {
+  color: #ff6b35;
+}
+
+/**
+ * @brief Conteneur de saisie du prompt (formulaire)
+ * @details Positionné en bas de l'écran de manière fixe
+ */
+.prompt-container {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 16px;
+  background: var(--primary-color);
+}
+
+/**
+ * @brief Layout flex pour les éléments du prompt
+ * @details Alignment horizontal des éléments
+ */
+.prompt-container :where(.prompt-wrapper, .prompt-form, .prompt-actions) {
+  display: flex;
+  gap: 12px;
+  height: 56px;
+  align-items: center;
+}
+
+/**
+ * @brief Formulaire du prompt avec arrondi maximum
+ * @details Fond avec couleur secondaire
+ */
+.prompt-wrapper .prompt-form {
+  width: 100%;
+  height: 100%;
+  border-radius: 130px;
+  background: var(--secondary-color);
+}
+
+/**
+ * @brief Champ d'input du formulaire
+ * @details Styles pour la saisie utilisateur du prompt
+ */
+.prompt-form .prompt-input {
+  height: 100%;
+  width: 100%;
+  background: none;
+  outline: none;
+  border: none;
+  font-size: 1rem;
+  padding-left: 24px;
+  color: var(--text-color);
+}
+
+/**
+ * @brief Placeholder du champ d'input
+ */
+.prompt-form .prompt-input::placeholder {
+  color: var(--placeholder-color);
+}
+
+/**
+ * @brief Boutons du prompt container
+ * @details Boutons circulaires pour les actions
+ */
+.prompt-wrapper button {
+  width: 56px;
+  height: 100%;
+  border: none;
+  cursor: pointer;
+  border-radius: 50%;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+  color: var(--text-color);
+  background: var(--secondary-color);
+  transition: 0.3s ease;
+}
+
+/**
+ * @brief Effet au survol des boutons
+ */
+.prompt-wrapper :is(button:hover, file-icon, #cancel-file-btn) {
+  background: var(--secondary-hover-color);
+}
+
+/**
+ * @brief Actions du prompt (boutons)
+ */
+.prompt-form .prompt-actions {
+  gap: 5px;
+  margin-right: 7px;
+}
+
+/**
+ * @brief Wrapper du formulaire et boutons
+ */
+.prompt-wrapper .prompt-form :where(.file-upload-wrapper, button, img) {
+  position: relative;
+  height: 45px;
+  width: 45px;
+}
+
+/**
+ * @brief Bouton d'envoi du prompt avec couleur warm
+ * @details Bouton orange visible uniquement si input valide
+ */
+.prompt-form #send-prompt-btn {
+  color: #fff;
+  display: none;
+  background: #ff6b35;
+}
+
+/**
+ * @brief Affichage du bouton d'envoi quand l'input est valide
+ */
+.prompt-form .prompt-input:valid ~ .prompt-actions #send-prompt-btn {
+  display: block;
+}
+
+/**
+ * @brief Effet au survol du bouton d'envoi
+ */
+.prompt-form #send-prompt-btn:hover {
+  background: #f7931e;
+}
+
+/**
+ * @brief Wrapper du téléchargement de fichier
+ * @details Positionnement absolu des éléments du fichier
+ */
+.prompt-form .file-upload-wrapper :where(button, img) {
+  position: absolute;
+  border-radius: 50%;
+  object-fit: cover;
+  display: none;
+}
+
+/**
+ * @brief Affichage des éléments du fichier selon l'état
+ */
+.prompt-form .file-upload-wrapper #add-file-btn,
+.prompt-form .file-upload-wrapper.active.img-attached img,
+.prompt-form .file-upload-wrapper.active.file-attached .file-icon,
+.prompt-form .file-upload-wrapper.active:hover #cancel-file-btn {
+  display: block;
+}
+
+/**
+ * @brief Masquage du bouton ajouter quand actif
+ */
+.prompt-form .file-upload-wrapper.active #add-file-btn {
+  display: none;
+}
+
+/**
+ * @brief Boutons d'annulation et d'arrêt avec couleur rouge
+ */
+.prompt-form :is(#cancel-file-btn, #stop-response-btn:hover) {
+  color: #d62939;
+}
+
+/**
+ * @brief Icône de fichier avec couleur warm
+ */
+.prompt-form .file-icon {
+  color: #ff6b35;
+}
+
+/**
+ * @brief Gestion de l'affichage du bouton stop/upload
+ * @details Masqué par défaut, visible quand le bot répond
+ */
+.prompt-form #stop-response-btn,
+body.bot-responding .prompt-form .file-upload-wrapper {
+  display: none;
+}
+
+body.bot-responding .prompt-form #stop-response-btn {
+  display: block;
+}
+
+/**
+ * @brief Texte de disclaimer
+ * @details Affichage du message légal en bas du prompt
+ */
+.prompt-container .disclaimer-text {
+  text-align: center;
+  font-size: 0.9rem;
+  padding: 16px 20px 0;
+  color: var(--placeholder-color);
+}
+
+/**
+ * @brief Design Responsive
+ * @details Media queries pour adapter l'interface à différentes tailles d'écran
+ */
+
+/**
+ * @brief Grands écrans desktop (1200px et plus)
+ */
+@media screen and (min-width: 1200px) {
+  .container
+    :where(
+      .app-header,
+      .suggestions,
+      .message,
+      .prompt-wrapper,
+      .disclaimer-text
+    ) {
+    max-width: 1140px;
+  }
+
+  .app-header .heading {
+    font-size: 3.5rem;
+  }
+
+  .app-header .sub-heading {
+    font-size: 3rem;
+  }
+}
+
+/**
+ * @brief Écrans laptop et petit desktop (992px à 1199px)
+ */
+@media screen and (max-width: 1199px) {
+  .container
+    :where(
+      .app-header,
+      .suggestions,
+      .message,
+      .prompt-wrapper,
+      .disclaimer-text
+    ) {
+    max-width: 960px;
+  }
+
+  .suggestions .suggestions-item {
+    width: 200px;
+  }
+}
+
+/* Tablet screens (768px to 991px) */
+@media screen and (max-width: 991px) {
+  .container
+    :where(
+      .app-header,
+      .suggestions,
+      .message,
+      .prompt-wrapper,
+      .disclaimer-text
+    ) {
+    max-width: 720px;
+  }
+
+  .app-header .heading {
+    font-size: 2.5rem;
+  }
+
+  .app-header .sub-heading {
+    font-size: 2.2rem;
+  }
+
+  .suggestions .suggestions-item {
+    width: 180px;
+    padding: 15px;
+  }
+
+  .suggestions .suggestions-item .text {
+    font-size: 1rem;
+  }
+
+  .suggestions .suggestions-item span {
+    height: 40px;
+    width: 40px;
+    margin-top: 25px;
+  }
+
+  .chats-container .user-message .message-text {
+    max-width: 85%;
+  }
+}
+
+/* Responsive media query code for small screens */
+@media (max-width: 768px) {
+  .container {
+    padding: 20px 0 100px;
+  }
+
+  .app-header :is(.heading, .sub-heading) {
+    font-size: 2rem;
+    line-height: 1.4;
+  }
+
+  .prompt-form .file-upload-wrapper.active #cancel-file-btn {
+    opacity: 0;
+  }
+  .prompt-wrapper.hide-controls :where(#theme-toggle-btn, #delete-chats-btn) {
+    display: none;
+  }
+}
+
+/* Mobile screens (below 768px) */
+@media screen and (max-width: 767px) {
+  .container
+    :where(
+      .app-header,
+      .suggestions,
+      .message,
+      .prompt-wrapper,
+      .disclaimer-text
+    ) {
+    max-width: 100%;
+    padding: 0 15px;
+  }
+
+  .app-header .heading {
+    font-size: 2rem;
+  }
+
+  .app-header .sub-heading {
+    font-size: 1.8rem;
+  }
+
+  .container .suggestions {
+    margin-top: 6vh;
+  }
+
+  .suggestions .suggestions-item {
+    width: 160px;
+    padding: 12px;
+  }
+
+  .suggestions .suggestions-item .text {
+    font-size: 0.9rem;
+  }
+
+  .suggestions .suggestions-item span {
+    height: 35px;
+    width: 35px;
+    margin-top: 20px;
+  }
+
+  .chats-container .bot-message .avatar {
+    height: 38px;
+    width: 38px;
+  }
+
+  .chats-container .message .message-text {
+    padding: 8px 12px;
+  }
+
+  .chats-container .user-message .message-text {
+    max-width: 90%;
+  }
+
+  .chats-container .user-message .img-attachment {
+    width: 75%;
+  }
+
+  .prompt-container {
+    padding: 12px;
+  }
+
+  .prompt-container :where(.prompt-wrapper, .prompt-form, .prompt-actions) {
+    height: 50px;
+    gap: 8px;
+  }
+
+  .prompt-form .prompt-input {
+    font-size: 0.95rem;
+    padding-left: 16px;
+  }
+
+  .prompt-wrapper button {
+    width: 50px;
+  }
+
+  .prompt-wrapper .prompt-form :where(.file-upload-wrapper, button, img) {
+    height: 40px;
+    width: 40px;
+  }
+
+  .prompt-container .disclaimer-text {
+    font-size: 0.8rem;
+    padding: 12px 15px 0;
+  }
+}
+
+/* Small mobile screens (below 480px) */
+@media screen and (max-width: 479px) {
+  .app-header .heading {
+    font-size: 1.8rem;
+  }
+
+  .app-header .sub-heading {
+    font-size: 1.5rem;
+  }
+
+  .suggestions .suggestions-item {
+    width: 140px;
+    padding: 10px;
+  }
+
+  .chats-container .user-message .message-text {
+    max-width: 100%;
+  }
+
+  .chats-container .user-message .img-attachment {
+    width: 100%;
+  }
+}

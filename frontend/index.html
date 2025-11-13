@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<!-- 
+  @file index.html
+  @brief Interface utilisateur principale d'AMICI
+  @details Application web interactive pour communiquer avec l'assistant IA
+           avec support du thème clair/sombre et chargement de fichiers
+  @author AMICI Team
+  @version 1.0.0
+  @date 2025-11-13
+-->
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Linking Google Fonts for Icons -->
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+
+    <!-- linking Css Style -->
+    <link rel="stylesheet" href="style.css">
+    <title>AMICI - Assistant Intelligent</title>
+</head>
+
+<body>
+    <!-- @brief Conteneur principal de l'application -->
+    <div class="container">
+        <!-- @brief En-tête de l'application avec titre et sous-titre -->
+        <header class="app-header">
+            <!-- @brief Titre principal -->
+            <h1 class="heading">
+                Bienvenue sur AMICI
+            </h1>
+            <!-- @brief Sous-titre avec proposition de service -->
+            <h2 class="sub-heading">
+                Comment puis-je vous aider ?
+            </h2>
+        </header>
+
+        <!-- @brief Liste des suggestions prédéfinies -->
+        <ul class="suggestions">
+            <!-- @brief Suggestion 1 (ACTIVE): Chatbot conversation -->
+            <li class="suggestions-item">
+                <p class="text">Analyser des données et générer des insights pertinents.</p>
+                <span class="material-symbols-outlined">
+                    analytics
+                </span>
+            </li>
+
+            <!-- @brief Suggestion 2 (COMMENTÉE): Création de contenu
+            <li class="suggestions-item">
+                <p class="text">Créer du contenu personnalisé et de qualité professionnelle.</p>
+                <span class="material-symbols-outlined">
+                    edit_note
+                </span>
+            </li>
+            -->
+
+            <!-- @brief Suggestion 3 (COMMENTÉE): Résolution de problèmes
+            <li class="suggestions-item">
+                <p class="text">Résoudre des problèmes techniques et logiques.</p>
+                <span class="material-symbols-outlined">
+                    build
+                </span>
+            </li>
+            -->
+
+            <!-- @brief Suggestion 4 (COMMENTÉE): Conseils d'experts
+            <li class="suggestions-item">
+                <p class="text">Obtenir des conseils d'experts dans différents domaines.</p>
+                <span class="material-symbols-outlined">
+                    lightbulb
+                </span>
+            </li>
+            -->
+        </ul>
+
+        <!-- @brief Conteneur des messages de conversation -->
+        <div class="chats-container">
+            <!-- Messages de l'utilisateur et de l'IA seront ajoutés dynamiquement ici -->
+        </div>
+
+        <!-- @brief Conteneur de saisie avec formulaire de prompt -->
+        <div class="prompt-container">
+            <div class="prompt-wrapper">
+                <!-- @brief Formulaire de soumission du message -->
+                <form action="#" class="prompt-form">
+                    <!-- @brief Champ d'entrée du message utilisateur -->
+                    <input type="text" placeholder="Posez votre question..." class=" prompt-input" required>
+                    
+                    <!-- @brief Actions du prompt (envoi, fichiers, etc.) -->
+                    <div class="prompt-actions">
+                        <!-- @brief Wrapper de téléchargement de fichier -->
+                        <div class="file-upload-wrapper">
+                            <!-- @brief Aperçu du fichier téléchargé -->
+                            <img src="#" class="file-preview">
+                            <!-- @brief Input cachée pour sélection de fichier -->
+                            <input type="file" accept="image/*, .pdf, .txt, .csv" id="file-input" hidden>
+                            <!-- @brief Note: Les fichiers .txt sont analysés via l'endpoint /analyse du backend DistilBERT -->
+                            <!-- @brief Les images sont traitées par Gemini API, les autres fichiers par contexte de conversation -->
+                            <!-- @brief Icône de fichier -->
+                            <button type="button" class=" file-icon material-symbols-outlined">
+                                description
+                            </button>
+                            <!-- @brief Bouton pour ajouter un fichier -->
+                            <button id="add-file-btn" type="button" class="material-symbols-outlined">
+                                attach_file
+                            </button>
+                            <!-- @brief Bouton pour annuler l'upload -->
+                            <button id="cancel-file-btn" type="button" class="material-symbols-outlined">
+                                close
+                            </button>
+                        </div>
+
+                        <!-- @brief Bouton pour arrêter la génération de réponse -->
+                        <button type="button" id="stop-response-btn" class="material-symbols-outlined">
+                            stop_circle
+                        </button>
+                        <!-- @brief Bouton pour envoyer le message -->
+                        <button id="send-prompt-btn" class="material-symbols-outlined">
+                            arrow_upward
+                        </button>
+                    </div>
+                </form>
+                <!-- @brief Bouton pour basculer le thème clair/sombre -->
+                <button id="theme-toggle-btn" class="material-symbols-outlined">
+                    light_mode
+                </button>
+                <!-- @brief Bouton pour supprimer tous les messages -->
+                <button id="delete-chats-btn" class="material-symbols-outlined">
+                    delete
+                </button>
+            </div>
+            <!-- @brief Texte de disclaimer -->
+            <p class="disclaimer-text">AMICI peut faire des erreurs, vérifiez bien vos résultats.
+            </p>
+
+        </div>
+    </div>
+
+    <!-- Linking JavaScript file -->
+    <script src="./script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,26 @@
+# @file requirements.txt
+# @brief Dépendances Python pour le backend AMICI
+# @details Liste de tous les packages pip requis pour exécuter le service backend
+# @version 1.0.0
+# @author AMICI Team
+
+# Framework web REST
+fastapi
+
+# Serveur ASGI pour FastAPI
+uvicorn
+
+# Traitement du langage naturel et modèles pré-entraînés
+transformers
+
+# Framework de deep learning (PyTorch)
+torch
+
+# Tokenisation et traitement de texte
+sentencepiece
+
+# Validation de données avec schémas
+pydantic
+
+# Traitement des fichiers téléchargés
+python-multipart
