@@ -732,3 +732,107 @@ body.bot-responding .prompt-form #stop-response-btn {
     width: 100%;
   }
 }
+/* Style pour la carte de modèle sélectionnée */
+.suggestions .suggestions-item.active {
+    background: var(--secondary-hover-color);
+    border: 2px solid var(--accent-warm-1); /* Bordure Orange */
+    transform: translateY(-2px);
+}
+
+.suggestions .suggestions-item.active span {
+    background: var(--accent-warm-1);
+    color: white;
+}
+/* ===== WIDGET AGENT ROND (AVEC "A") ===== */
+
+.header-controls {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    z-index: 100;
+}
+
+/* Le conteneur rond global */
+.agent-round-widget {
+    position: relative;
+    display: block;
+    width: 50px;
+    height: 50px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* Le cercle visuel */
+.widget-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: rgba(45, 34, 24, 0.6); /* Fond sombre vitré */
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 107, 53, 0.3);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); /* Effet rebond */
+}
+
+/* La lettre "A" stylisée */
+.agent-letter {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+    /* Gradient texturé pour le A (Or/Orange) */
+    background: linear-gradient(135deg, #fff 0%, #ff6b35 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 2px rgba(255, 107, 53, 0.3));
+}
+
+/* Effets au survol du widget */
+.agent-round-widget:hover .widget-inner {
+    transform: scale(1.1) rotate(5deg);
+    border-color: var(--accent-warm-1);
+    box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+    background: var(--secondary-color);
+}
+
+/* --- Tooltip (Bulle avec le nom de l'agent) --- */
+.agent-tooltip {
+    position: absolute;
+    top: 50%;
+    right: 65px; /* Apparaît à gauche du rond */
+    transform: translateY(-50%) translateX(10px);
+    background: var(--secondary-color);
+    color: var(--text-color);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none; /* Ne gêne pas le clic */
+    visibility: hidden;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    font-weight: 500;
+}
+
+/* Petite flèche du tooltip vers le rond */
+.agent-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -4px;
+    transform: translateY(-50%);
+    border-width: 5px;
+    border-style: solid;
+    border-color: transparent transparent transparent var(--secondary-color);
+}
+
+/* Affichage du tooltip au survol */
+.agent-round-widget:hover .agent-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(-50%) translateX(0);
+}

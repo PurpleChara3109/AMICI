@@ -20,6 +20,14 @@
     <!-- linking Css Style -->
     <link rel="stylesheet" href="style.css">
     <title>AMICI - Assistant Intelligent</title>
+    <div class="header-controls">
+        <a href="agents.html" class="agent-round-widget" id="agent-display-btn">
+            <div class="widget-inner">
+                <span class="agent-letter">A</span>
+            </div>
+            <div class="agent-tooltip" id="current-agent-name">Général</div>
+        </a>
+    </div>
 </head>
 
 <body>
@@ -39,42 +47,30 @@
 
         <!-- @brief Liste des suggestions prédéfinies -->
         <ul class="suggestions">
-            <!-- @brief Suggestion 1 (ACTIVE): Chatbot conversation -->
-            <li class="suggestions-item">
-                <p class="text">Analyser des données et générer des insights pertinents.</p>
-                <span class="material-symbols-outlined">
-                    analytics
-                </span>
+            <!-- @brief Mode 1 : Standard (Texte) -->
+            <li class="suggestions-item active" data-model="gemini-text">
+                <p class="text">Assistant Textuel (Standard)</p>
+                <span class="material-symbols-outlined">chat</span>
             </li>
 
-            <!-- @brief Suggestion 2 (COMMENTÉE): Création de contenu
-            <li class="suggestions-item">
-                <p class="text">Créer du contenu personnalisé et de qualité professionnelle.</p>
-                <span class="material-symbols-outlined">
-                    edit_note
-                </span>
+            <!-- @brief Mode 2 : Vision / Image -->
+            <li class="suggestions-item" data-model="gemini-vision">
+                <p class="text">Analyse d'Images & Vision</p>
+                <span class="material-symbols-outlined">image</span>
             </li>
-            -->
 
-            <!-- @brief Suggestion 3 (COMMENTÉE): Résolution de problèmes
-            <li class="suggestions-item">
-                <p class="text">Résoudre des problèmes techniques et logiques.</p>
-                <span class="material-symbols-outlined">
-                    build
-                </span>
+            <!-- @brief Mode 3 : Coding -->
+            <li class="suggestions-item" data-model="gemini-code">
+                <p class="text">Générateur de Code & Debug</p>
+                <span class="material-symbols-outlined">terminal</span>
             </li>
-            -->
 
-            <!-- @brief Suggestion 4 (COMMENTÉE): Conseils d'experts
-            <li class="suggestions-item">
-                <p class="text">Obtenir des conseils d'experts dans différents domaines.</p>
-                <span class="material-symbols-outlined">
-                    lightbulb
-                </span>
+            <!-- @brief Mode 4 : Analyse de données -->
+            <li class="suggestions-item" data-model="gemini-analytics">
+                <p class="text">Analyste de Données (Data)</p>
+                <span class="material-symbols-outlined">analytics</span>
             </li>
-            -->
         </ul>
-
         <!-- @brief Conteneur des messages de conversation -->
         <div class="chats-container">
             <!-- Messages de l'utilisateur et de l'IA seront ajoutés dynamiquement ici -->
@@ -87,7 +83,7 @@
                 <form action="#" class="prompt-form">
                     <!-- @brief Champ d'entrée du message utilisateur -->
                     <input type="text" placeholder="Posez votre question..." class=" prompt-input" required>
-                    
+
                     <!-- @brief Actions du prompt (envoi, fichiers, etc.) -->
                     <div class="prompt-actions">
                         <!-- @brief Wrapper de téléchargement de fichier -->
@@ -140,6 +136,7 @@
 
     <!-- Linking JavaScript file -->
     <script src="./script.js"></script>
+    <script src="./agents.js"></script>
 </body>
 
 </html>

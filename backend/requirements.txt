@@ -4,23 +4,12 @@
 # @version 1.0.0
 # @author AMICI Team
 
-# Framework web REST
-fastapi
-
-# Serveur ASGI pour FastAPI
-uvicorn
-
-# Traitement du langage naturel et modèles pré-entraînés
-transformers
-
-# Framework de deep learning (PyTorch)
-torch
-
-# Tokenisation et traitement de texte
 sentencepiece
-
-# Validation de données avec schémas
+fastapi
+uvicorn
 pydantic
-
-# Traitement des fichiers téléchargés
+transformers
+torch
+requests
+google-generativeai
 python-multipart

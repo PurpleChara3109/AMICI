@@ -99,7 +99,7 @@ const typingEffect = (text, textElement, botMsgDiv) => {
  */
 const analyzeSentiment = async (text, botMsgDiv) => {
   const textElement = botMsgDiv.querySelector(".message-text");
-  
+
   try {
     const response = await fetch(SENTIMENT_API_URL, {
       method: "POST",
@@ -108,15 +108,15 @@ const analyzeSentiment = async (text, botMsgDiv) => {
     });
 
     const data = await response.json();
-    
+
     if (!response.ok) throw new Error(data.error || "Erreur lors de l'analyse");
 
     // @brief Traitement du résultat de sentiment
     const label = data.label || "INCONNU";
     const score = (data.score * 100).toFixed(2);
-    
+
     const responseText = `📊 **Analyse de Sentiment**\n\nSentiment: ${label}\nConfiance: ${score}%\n\n${text.substring(0, 100)}...`;
-    
+
     typingEffect(responseText, textElement, botMsgDiv);
   } catch (error) {
     textElement.style.color = "#d62939";
@@ -132,65 +132,73 @@ const analyzeSentiment = async (text, botMsgDiv) => {
  * @details Fait un appel API et affiche la réponse avec effet de frappe
  */
 const generateResponse = async (botMsgDiv) => {
-  const textElement = botMsgDiv.querySelector(".message-text");
-  controller = new AbortController();
+  if (chatHistory.length === 0) {
+    chatHistory.push({
+      role: "user",
+      // On lit la variable globale définie par agents.js
+      parts: [{ text: `System Instruction: ${window.currentAgentInstruction}` }]
+    });
 
-  // @brief Vérifier si c'est une analyse de sentiment (.txt)
-  if (userData.file.data && !userData.file.isImage) {
-    // @brief Décoder et analyser le fichier texte
-    const fileContent = atob(userData.file.data);
-    await analyzeSentiment(fileContent, botMsgDiv);
-    userData.file = {};
-    return;
-  }
+    const textElement = botMsgDiv.querySelector(".message-text");
+    controller = new AbortController();
 
-  // @brief Ajout du message utilisateur à l'historique
-  chatHistory.push({
-    role: "user",
-    parts: [
-      { text: userData.message },
-      ...(userData.file.data
-        ? [
+    // @brief Vérifier si c'est une analyse de sentiment (.txt)
+    if (userData.file.data && !userData.file.isImage) {
+      // @brief Décoder et analyser le fichier texte
+      const fileContent = atob(userData.file.data);
+      await analyzeSentiment(fileContent, botMsgDiv);
+      userData.file = {};
+      return;
+    }
+
+    // @brief Ajout du message utilisateur à l'historique
+    chatHistory.push({
+      role: "user",
+      parts: [
+        { text: userData.message },
+        ...(userData.file.data
+          ? [
             {
               inline_data: (({ fileName, isImage, ...rest }) => rest)(
                 userData.file
               ),
             },
           ]
-        : []),
-    ],
-  });
-
-  try {
-    // @brief Appel API Gemini
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contents: chatHistory }),
-      signal: controller.signal,
+          : []),
+      ],
     });
 
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error.message);
+    try {
+      // @brief Appel API Gemini
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: chatHistory }),
+        signal: controller.signal,
+      });
 
-    // @brief Traitement du texte de réponse
-    const responseText = data.candidates[0].content.parts[0].text
-      .replace(/\*\*([^*]+)\*\*/g, "$1")
-      .trim();
-    typingEffect(responseText, textElement, botMsgDiv);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error.message);
 
-    // @brief Ajout de la réponse à l'historique
-    chatHistory.push({ role: "model", parts: [{ text: responseText }] });
-  } catch (error) {
-    textElement.style.color = "#d62939";
-    textElement.textContent =
-      error.name === "AbortError"
-        ? "Génération arrêtée."
-        : error.message;
-    botMsgDiv.classList.remove("loading");
-    document.body.classList.remove("bot-responding");
-  } finally {
-    userData.file = {};
+      // @brief Traitement du texte de réponse
+      const responseText = data.candidates[0].content.parts[0].text
+        .replace(/\*\*([^*]+)\*\*/g, "$1")
+        .trim();
+      typingEffect(responseText, textElement, botMsgDiv);
+
+      // @brief Ajout de la réponse à l'historique
+      chatHistory.push({ role: "model", parts: [{ text: responseText }] });
+    } catch (error) {
+      textElement.style.color = "#d62939";
+      textElement.textContent =
+        error.name === "AbortError"
+          ? "Génération arrêtée."
+          : error.message;
+      botMsgDiv.classList.remove("loading");
+      document.body.classList.remove("bot-responding");
+    } finally {
+      userData.file = {};
+    }
   }
 };
 
@@ -203,7 +211,7 @@ const generateResponse = async (botMsgDiv) => {
 const handleFormSubmit = (e) => {
   e.preventDefault();
   const userMessage = promptInput.value.trim();
-  
+
   // @brief Validation du message et vérification si le bot est déjà en réponse
   if (!userMessage && !userData.file.data || document.body.classList.contains("bot-responding"))
     return;
@@ -215,13 +223,12 @@ const handleFormSubmit = (e) => {
 
   // @brief Génération du HTML du message utilisateur avec fichier optionnel
   const userMsgHTML = `<p class="message-text"></p>
-  ${
-    userData.file.data
+  ${userData.file.data
       ? userData.file.isImage
         ? `<img src="data:${userData.file.mime_type}; base64, ${userData.file.data}"class="img-attachment"/>`
         : `<p class="file-attachment"><span class="material-symbols-rounded">📄</span> ${userData.file.fileName}</p>`
       : ""
-  }`;
+    }`;
 
   // @brief Création et affichage du message utilisateur
   const userMsgDiv = createMsgElement(userMsgHTML, "user-message");
