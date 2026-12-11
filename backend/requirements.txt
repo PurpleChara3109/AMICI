@@ -1,8 +1,6 @@
 # @file requirements.txt
 # @brief Dépendances Python pour le backend AMICI
-# @details Liste de tous les packages pip requis pour exécuter le service backend
-# @version 1.0.0
-# @author AMICI Team
+# @version 3.0.0
 
 sentencepiece
 fastapi
@@ -13,3 +11,4 @@ torch
 requests
 google-generativeai
 python-multipart
+python-dotenv

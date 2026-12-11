@@ -1,8 +1,8 @@
 # @file docker-compose.yml
 version: '3.8'
 
-services: 
-  # @brief Service backend (API Gateway Python)
+services:
+  # @brief Service backend (API Gateway Python + Moteur d'Itinéraires & GPX)
   backend-ai:
     build:
       context: ./backend
@@ -12,20 +12,23 @@ services:
     volumes:
       - ./backend:/app
     environment:
-      # 1. CRUCIAL : La clé API pour que le mode "Gemini" fonctionne
-      # Crée un fichier .env avec GOOGLE_API_KEY=... ou colle ta clé ici directement
+      # 1. Clé API Google Gemini (dans .env)
       - GOOGLE_API_KEY=${GOOGLE_API_KEY}
-      
-      # 2. CRUCIAL : L'adresse interne pour parler au conteneur Ollama
-      # On utilise le nom du service "chatbot-llm" comme nom de domaine
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
+
+      # 2. Clé API OpenRouteService (optionnelle : sans clé, fallback OSRM/démo automatique)
+      - ORS_API_KEY=${ORS_API_KEY}
+
+      # 3. Adresse interne du service Ollama
       - OLLAMA_HOST=http://chatbot-llm:11434
-      
-      # Variable existante (si tu l'utilises encore)
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-mistral}
+
+      # 4. Modèle DistilBERT (analyse de sentiment legacy)
       - MODEL_NAME=distilbert-base-uncased-finetuned-sst-2-english
     depends_on:
       - chatbot-llm
 
-  # @brief Service frontend
+  # @brief Service frontend (Interface AMICI + Carte interactive Leaflet)
   frontend-ui:
     container_name: amici-frontend
     build:

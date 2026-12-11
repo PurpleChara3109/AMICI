@@ -1,14 +1,14 @@
 /**
  * @file script.js
- * @brief Script JavaScript principal pour l'application AMICI
- * @details Gère l'interaction utilisateur, l'API, les messages, le thème et les fichiers
+ * @brief Script JavaScript principal pour AMICI (Gateway IA + Pilotage Carte & GPX)
+ * @details Connecte le Frontend au Backend FastAPI (http://localhost:8080/chat),
+ *          transmet la position carte/étapes à l'IA, affiche les cartes itinéraires
+ *          avec profil D+ et bouton Télécharger .gpx.
  * @author AMICI Team
- * @version 1.0.0
- * @date 2025-11-13
+ * @version 3.0.0
  */
 
 // ===== SÉLECTEURS DOM =====
-// @brief Références aux éléments DOM principaux
 const container = document.querySelector(".container");
 const chatsContainer = document.querySelector(".chats-container");
 const promptForm = document.querySelector(".prompt-form");
@@ -17,37 +17,73 @@ const fileInput = document.querySelector("#file-input");
 const fileUploadWrapper = document.querySelector(".file-upload-wrapper");
 const themeToggle = document.querySelector("#theme-toggle-btn");
 
-// ===== CONFIGURATION API =====
-/**
- * @brief Configuration de l'API Gemini
- * @details Clé API et URL de base pour les appels API
- * @warning La clé API est sensible - à remplacer en production
- */
-const API_KEY = "AIzaSyDpjE1HaBo_RjrhOkURQWJXEj0pGCAONCk";
-const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`;
-
-/**
- * @brief URL de l'API locale pour l'analyse de sentiment
- * @details Endpoint du backend FastAPI pour analyser le sentiment des textes
- */
+// ===== CONFIGURATION API (BACKEND GATEWAY) =====
+const CHAT_API_URL = "http://localhost:8080/chat";
 const SENTIMENT_API_URL = "http://localhost:8080/analyse";
 
 // ===== VARIABLES GLOBALES =====
-/** @brief ID d'intervalle pour l'effet de frappe */
-let typingInterval, controller;
-/** @brief Historique des messages de la conversation */
+let typingInterval = null;
+let controller = null;
+let currentModel = "amici-parcours";
 const chatHistory = [];
-/** @brief Données utilisateur (message et fichier) */
 const userData = { message: "", file: {} };
 
-// ===== FONCTIONS UTILITAIRES =====
+// ===== UTILITAIRES =====
+const escapeHtml = (unsafe = "") =>
+  String(unsafe)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
 
-/**
- * @brief Crée un élément DOM pour un message
- * @param content Contenu HTML du message
- * @param classes Classes CSS à ajouter
- * @return Élément div avec les classes spécifiées
- */
+const renderMarkdown = (rawText = "") => {
+  const safe = escapeHtml(rawText);
+  const lines = safe.split(/\r?\n/);
+  const parts = [];
+  let inUl = false;
+
+  const closeList = () => {
+    if (inUl) {
+      parts.push("</ul>");
+      inUl = false;
+    }
+  };
+
+  const formatInline = (str) =>
+    str
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>");
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) {
+      closeList();
+      continue;
+    }
+    const hMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
+    if (hMatch) {
+      closeList();
+      parts.push(`<h4 class="md-heading">${formatInline(hMatch[2])}</h4>`);
+      continue;
+    }
+    const liMatch = trimmed.match(/^[-*•]\s+(.+)$/);
+    if (liMatch) {
+      if (!inUl) {
+        parts.push('<ul class="md-list">');
+        inUl = true;
+      }
+      parts.push(`<li>${formatInline(liMatch[1])}</li>`);
+      continue;
+    }
+    closeList();
+    parts.push(`<p>${formatInline(trimmed)}</p>`);
+  }
+  closeList();
+  return parts.join("");
+};
+
 const createMsgElement = (content, ...classes) => {
   const div = document.createElement("div");
   div.classList.add("message", ...classes);
@@ -55,293 +91,316 @@ const createMsgElement = (content, ...classes) => {
   return div;
 };
 
-/**
- * @brief Scroll automatique vers le bas du conteneur
- * @details Animation smooth pour suivre la conversation
- */
 const scrollToBottom = () =>
   container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
 
-/**
- * @brief Effet de frappe pour les réponses du bot
- * @param text Texte à afficher
- * @param textElement Élément DOM où afficher le texte
- * @param botMsgDiv Conteneur du message du bot
- * @details Affiche le texte mot par mot avec un délai
- */
-const typingEffect = (text, textElement, botMsgDiv) => {
-  textElement.textContent = "";
+const buildInlineRouteCard = (routeData) => {
+  if (!routeData) return null;
+  const st = routeData.stats || {};
+  const miniSvg = window.AmiciMap
+    ? window.AmiciMap.buildElevationSvg(routeData.elevation_profile, st, true)
+    : "";
+
+  const card = document.createElement("div");
+  card.className = "chat-route-card";
+  card.innerHTML = `
+    <div class="chat-route-header">
+      <div>
+        <div class="chat-route-title">🗺️ ${escapeHtml(routeData.name || "Parcours généré")}</div>
+        <div class="chat-route-source">${escapeHtml(routeData.source_label || "")}</div>
+      </div>
+      <div class="chat-route-actions">
+        <button type="button" class="chat-route-btn view-map-btn">
+          <span class="material-symbols-outlined">map</span>
+          <span>Voir carte</span>
+        </button>
+        <button type="button" class="chat-route-btn primary download-gpx-btn">
+          <span class="material-symbols-outlined">download</span>
+          <span>.GPX</span>
+        </button>
+      </div>
+    </div>
+    <div class="chat-route-stats">
+      <span>📏 <strong>${st.distance_km ?? 0} km</strong></span>
+      <span>⬆️ <strong>+${st.elevation_gain_m ?? 0} m</strong> D+</span>
+      <span>⬇️ <strong>-${st.elevation_loss_m ?? 0} m</strong> D-</span>
+      <span>⛰️ ${st.elevation_min_m ?? 0}–${st.elevation_max_m ?? 0} m</span>
+    </div>
+    <div class="chat-route-elevation">${miniSvg}</div>
+  `;
+
+  card.querySelector(".view-map-btn").addEventListener("click", () => {
+    window.AmiciMap?.displayRoute(routeData, true);
+  });
+  card.querySelector(".download-gpx-btn").addEventListener("click", () => {
+    window.AmiciMap?.downloadGpx(routeData);
+  });
+
+  return card;
+};
+
+const typingEffect = (text, textElement, botMsgDiv, routeData = null) => {
   const words = text.split(" ");
   let wordIndex = 0;
+  let built = "";
 
-  // @brief Affichage progressif des mots
   typingInterval = setInterval(() => {
+    const step = Math.max(1, Math.ceil(words.length / 65));
     if (wordIndex < words.length) {
-      textElement.textContent +=
-        (wordIndex === 0 ? " " : " ") + words[wordIndex++];
+      built += (built ? " " : "") + words.slice(wordIndex, wordIndex + step).join(" ");
+      wordIndex += step;
+      textElement.innerHTML = renderMarkdown(built);
       scrollToBottom();
     } else {
       clearInterval(typingInterval);
+      typingInterval = null;
+      textElement.innerHTML = renderMarkdown(text);
+
+      if (routeData) {
+        const card = buildInlineRouteCard(routeData);
+        if (card) textElement.appendChild(card);
+      }
+
       botMsgDiv.classList.remove("loading");
       document.body.classList.remove("bot-responding");
+      scrollToBottom();
     }
-  }, 40);
+  }, 24);
 };
 
-// ===== FONCTIONS PRINCIPALES =====
-
-/**
- * @brief Analyse le sentiment d'un texte via le backend
- * @param text Le texte à analyser
- * @param botMsgDiv Conteneur du message du bot
- * @details Envoie le texte au backend DistilBERT pour analyse de sentiment
- * @async
- */
+// ===== ANALYSE DE SENTIMENT (.TXT LEGACY) =====
 const analyzeSentiment = async (text, botMsgDiv) => {
   const textElement = botMsgDiv.querySelector(".message-text");
-
   try {
     const response = await fetch(SENTIMENT_API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: text }),
+      body: JSON.stringify({ text }),
     });
-
     const data = await response.json();
-
     if (!response.ok) throw new Error(data.error || "Erreur lors de l'analyse");
-
-    // @brief Traitement du résultat de sentiment
     const label = data.label || "INCONNU";
-    const score = (data.score * 100).toFixed(2);
-
-    const responseText = `📊 **Analyse de Sentiment**\n\nSentiment: ${label}\nConfiance: ${score}%\n\n${text.substring(0, 100)}...`;
-
+    const score = ((data.score || 0) * 100).toFixed(2);
+    const responseText = `### 📊 Analyse de Sentiment\n- **Sentiment** : ${label}\n- **Confiance** : ${score}%\n\nExtrait : "${text.substring(0, 120)}..."`;
     typingEffect(responseText, textElement, botMsgDiv);
   } catch (error) {
     textElement.style.color = "#d62939";
-    textElement.textContent = `Erreur d'analyse: ${error.message}`;
+    textElement.textContent = `Erreur d'analyse : ${error.message}`;
     botMsgDiv.classList.remove("loading");
     document.body.classList.remove("bot-responding");
   }
 };
 
-/**
- * @brief Génère une réponse du bot via l'API
- * @param botMsgDiv Conteneur du message du bot
- * @details Fait un appel API et affiche la réponse avec effet de frappe
- */
+// ===== APPEL AU GATEWAY BACKEND =====
 const generateResponse = async (botMsgDiv) => {
-  if (chatHistory.length === 0) {
-    chatHistory.push({
-      role: "user",
-      // On lit la variable globale définie par agents.js
-      parts: [{ text: `System Instruction: ${window.currentAgentInstruction}` }]
+  const textElement = botMsgDiv.querySelector(".message-text");
+  controller = new AbortController();
+
+  // Fichier .txt -> endpoint /analyse DistilBERT si demandé seul
+  if (
+    userData.file.data &&
+    !userData.file.isImage &&
+    (userData.file.fileName || "").toLowerCase().endsWith(".txt")
+  ) {
+    const fileContent = atob(userData.file.data);
+    await analyzeSentiment(fileContent, botMsgDiv);
+    userData.file = {};
+    return;
+  }
+
+  const location = window.AmiciMap ? window.AmiciMap.getStartLocation() : null;
+  const waypoints = window.AmiciMap ? window.AmiciMap.getWaypoints() : [];
+  const currentRoute = window.AmiciMap ? window.AmiciMap.getCurrentRoute() : null;
+
+  const payload = {
+    message: userData.message,
+    model: currentModel,
+    history: chatHistory.map((h) => ({ role: h.role, text: h.text })),
+    file: userData.file.data ? userData.file : null,
+    system_instruction: window.currentAgentInstruction || null,
+    location,
+    waypoints: waypoints.length > 0 ? waypoints : null,
+    current_route: currentRoute
+      ? {
+          name: currentRoute.name,
+          terrain: currentRoute.terrain,
+          seed: currentRoute.seed,
+          stats: currentRoute.stats,
+        }
+      : null,
+  };
+
+  try {
+    const response = await fetch(CHAT_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
     });
 
-    const textElement = botMsgDiv.querySelector(".message-text");
-    controller = new AbortController();
-
-    // @brief Vérifier si c'est une analyse de sentiment (.txt)
-    if (userData.file.data && !userData.file.isImage) {
-      // @brief Décoder et analyser le fichier texte
-      const fileContent = atob(userData.file.data);
-      await analyzeSentiment(fileContent, botMsgDiv);
-      userData.file = {};
-      return;
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.detail || data.error || "Erreur du serveur AMICI");
     }
 
-    // @brief Ajout du message utilisateur à l'historique
-    chatHistory.push({
-      role: "user",
-      parts: [
-        { text: userData.message },
-        ...(userData.file.data
-          ? [
-            {
-              inline_data: (({ fileName, isImage, ...rest }) => rest)(
-                userData.file
-              ),
-            },
-          ]
-          : []),
-      ],
-    });
+    const responseText = (data.response || "").trim();
+    chatHistory.push({ role: "user", text: userData.message });
+    chatHistory.push({ role: "model", text: responseText });
 
-    try {
-      // @brief Appel API Gemini
-      const response = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: chatHistory }),
-        signal: controller.signal,
-      });
-
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error.message);
-
-      // @brief Traitement du texte de réponse
-      const responseText = data.candidates[0].content.parts[0].text
-        .replace(/\*\*([^*]+)\*\*/g, "$1")
-        .trim();
-      typingEffect(responseText, textElement, botMsgDiv);
-
-      // @brief Ajout de la réponse à l'historique
-      chatHistory.push({ role: "model", parts: [{ text: responseText }] });
-    } catch (error) {
-      textElement.style.color = "#d62939";
-      textElement.textContent =
-        error.name === "AbortError"
-          ? "Génération arrêtée."
-          : error.message;
-      botMsgDiv.classList.remove("loading");
-      document.body.classList.remove("bot-responding");
-    } finally {
-      userData.file = {};
+    // Si l'IA a généré un parcours, on l'affiche immédiatement sur la carte interactive !
+    if (data.route && window.AmiciMap) {
+      window.AmiciMap.displayRoute(data.route, true);
     }
+
+    typingEffect(responseText, textElement, botMsgDiv, data.route || null);
+  } catch (error) {
+    textElement.style.color = "#ff5c6c";
+    textElement.textContent =
+      error.name === "AbortError"
+        ? "Génération arrêtée."
+        : `Erreur : ${error.message}`;
+    botMsgDiv.classList.remove("loading");
+    document.body.classList.remove("bot-responding");
+  } finally {
+    userData.file = {};
   }
 };
 
-/**
- * @brief Traite la soumission du formulaire de prompt
- * @param e Événement de soumission du formulaire
- * @details Crée le message utilisateur, l'affiche et demande une réponse au bot
- *          Si un fichier .txt est attaché, déclenche l'analyse de sentiment
- */
+// ===== SOUMISSION DU FORMULAIRE =====
 const handleFormSubmit = (e) => {
   e.preventDefault();
   const userMessage = promptInput.value.trim();
 
-  // @brief Validation du message et vérification si le bot est déjà en réponse
-  if (!userMessage && !userData.file.data || document.body.classList.contains("bot-responding"))
+  if ((!userMessage && !userData.file.data) || document.body.classList.contains("bot-responding")) {
     return;
+  }
 
-  // @brief Réinitialisation du formulaire
   promptInput.value = "";
   document.body.classList.add("bot-responding", "chats-active");
   fileUploadWrapper.classList.remove("active", "img-attached", "file-attached");
 
-  // @brief Génération du HTML du message utilisateur avec fichier optionnel
   const userMsgHTML = `<p class="message-text"></p>
-  ${userData.file.data
+  ${
+    userData.file.data
       ? userData.file.isImage
-        ? `<img src="data:${userData.file.mime_type}; base64, ${userData.file.data}"class="img-attachment"/>`
-        : `<p class="file-attachment"><span class="material-symbols-rounded">📄</span> ${userData.file.fileName}</p>`
+        ? `<img src="data:${userData.file.mime_type};base64,${userData.file.data}" class="img-attachment" alt="Image jointe" />`
+        : `<p class="file-attachment"><span class="material-symbols-outlined">description</span> ${escapeHtml(userData.file.fileName)}</p>`
       : ""
-    }`;
+  }`;
 
-  // @brief Création et affichage du message utilisateur
   const userMsgDiv = createMsgElement(userMsgHTML, "user-message");
   if (userMessage) {
     userMsgDiv.querySelector(".message-text").textContent = userMessage;
     userData.message = userMessage;
   } else {
-    userMsgDiv.querySelector(".message-text").textContent = `Analyse du fichier: ${userData.file.fileName}`;
+    const defaultMsg = userData.file.isImage
+      ? "Analyse cette image."
+      : `Analyse du fichier : ${userData.file.fileName}`;
+    userMsgDiv.querySelector(".message-text").textContent = defaultMsg;
+    userData.message = defaultMsg;
   }
+
   chatsContainer.appendChild(userMsgDiv);
   scrollToBottom();
 
-  // @brief Création du message de réponse du bot après délai
   setTimeout(() => {
-    const botMsgHTML = `<p class="message-text">Un instant...</p>`;
+    const botMsgHTML = `<div class="message-text">Calcul en cours (${escapeHtml(currentModel)})...</div>`;
     const botMsgDiv = createMsgElement(botMsgHTML, "bot-message", "loading");
     chatsContainer.appendChild(botMsgDiv);
     scrollToBottom();
     generateResponse(botMsgDiv);
-  }, 600);
+  }, 250);
 };
 
 // ===== GESTION DES ÉVÉNEMENTS =====
-
-/**
- * @brief Gère le changement de fichier à télécharger
- * @details Lit le fichier en base64 et affiche l'aperçu
- * @event change sur #file-input
- */
 fileInput.addEventListener("change", () => {
   const file = fileInput.files[0];
   if (!file) return;
 
-  // @brief Détermination du type de fichier (image ou autre)
   const isImage = file.type.startsWith("image/");
   const reader = new FileReader();
   reader.readAsDataURL(file);
 
-  // @brief Traitement du fichier une fois lu
   reader.onload = (e) => {
     fileInput.value = "";
     const base64String = e.target.result.split(",")[1];
     fileUploadWrapper.querySelector(".file-preview").src = e.target.result;
-    fileUploadWrapper.classList.add(
-      "active",
-      isImage ? "img-attached" : "file-attached"
-    );
+    fileUploadWrapper.classList.add("active", isImage ? "img-attached" : "file-attached");
 
-    // @brief Stockage des données du fichier
     userData.file = {
       fileName: file.name,
       data: base64String,
-      mime_type: file.type,
+      mime_type: file.type || "application/octet-stream",
       isImage,
     };
   };
 });
 
-/**
- * @brief Annule le téléchargement du fichier
- * @details Réinitialise les données du fichier et masque l'aperçu
- * @event click sur #cancel-file-btn
- */
 document.querySelector("#cancel-file-btn").addEventListener("click", () => {
   userData.file = {};
   fileUploadWrapper.classList.remove("active", "img-attached", "file-attached");
 });
 
-/**
- * @brief Arrête la génération de la réponse en cours
- * @details Arrête l'API et l'animation de frappe
- * @event click sur #stop-response-btn
- */
 document.querySelector("#stop-response-btn").addEventListener("click", () => {
   userData.file = {};
   controller?.abort();
-  clearInterval(typingInterval);
-  chatsContainer
-    .querySelector(".bot-message.loading")
-    .classList.remove("loading");
+  if (typingInterval) {
+    clearInterval(typingInterval);
+    typingInterval = null;
+  }
+  const loadingEl = chatsContainer.querySelector(".bot-message.loading");
+  if (loadingEl) loadingEl.classList.remove("loading");
   document.body.classList.remove("bot-responding");
 });
 
-/**
- * @brief Supprime tous les messages de la conversation
- * @details Réinitialise l'historique et le DOM
- * @event click sur #delete-chats-btn
- */
 document.querySelector("#delete-chats-btn").addEventListener("click", () => {
+  controller?.abort();
+  if (typingInterval) {
+    clearInterval(typingInterval);
+    typingInterval = null;
+  }
   chatHistory.length = 0;
   chatsContainer.innerHTML = "";
   document.body.classList.remove("bot-responding", "chats-active");
 });
 
-/**
- * @brief Gère les clics sur les suggestions
- * @details Remplit le formulaire et soumet automatiquement
- * @event click sur .suggestions-item
- */
+// Sélection des modes AMICI
 document.querySelectorAll(".suggestions-item").forEach((item) => {
   item.addEventListener("click", () => {
-    promptInput.value = item.querySelector(".text").textContent;
+    document.querySelectorAll(".suggestions-item").forEach((i) => i.classList.remove("active"));
+    item.classList.add("active");
+    if (item.dataset.model) {
+      currentModel = item.dataset.model;
+      const modelName = item.querySelector(".text").textContent;
+      promptInput.placeholder =
+        currentModel === "amici-parcours"
+          ? "Ex : Crée une boucle trail de 10 km autour de moi, ou demande une autre variante..."
+          : `Mode activé : ${modelName}`;
+
+      if (currentModel === "amici-parcours" && window.AmiciMap) {
+        window.AmiciMap.open();
+      }
+      promptInput.focus();
+    }
+  });
+});
+
+// Exemples rapides de parcours
+document.querySelectorAll(".route-quick-chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    currentModel = "amici-parcours";
+    document.querySelectorAll(".suggestions-item").forEach((i) => {
+      i.classList.toggle("active", i.dataset.model === "amici-parcours");
+    });
+    promptInput.value = chip.dataset.prompt || "";
     promptForm.dispatchEvent(new Event("submit"));
   });
 });
 
-/**
- * @brief Gère l'affichage/masquage des contrôles sur mobile
- * @details Masque les boutons lors du focus du formulaire
- * @event click global
- */
+// Contrôles mobile
 document.addEventListener("click", ({ target }) => {
   const wrapper = document.querySelector(".prompt-wrapper");
+  if (!wrapper) return;
   const shouldHide =
     target.classList.contains("prompt-input") ||
     (wrapper.classList.contains("hide-controls") &&
@@ -349,31 +408,17 @@ document.addEventListener("click", ({ target }) => {
   wrapper.classList.toggle("hide-controls", shouldHide);
 });
 
-/**
- * @brief Bascule du thème clair/sombre
- * @details Sauvegarde la préférence dans le localStorage
- * @event click sur #theme-toggle-btn
- */
+// Thème clair/sombre
 themeToggle.addEventListener("click", () => {
   const isLightTheme = document.body.classList.toggle("light-theme");
   localStorage.setItem("themeColor", isLightTheme ? "light_mode" : "dark_mode");
   themeToggle.textContent = isLightTheme ? "dark_mode" : "light_mode";
 });
 
-/**
- * @brief Initialisation du thème sauvegardé
- * @details Restaure le thème à partir du localStorage
- */
 const isLightThemeStored = localStorage.getItem("themeColor") === "light_mode";
 document.body.classList.toggle("light-theme", isLightThemeStored);
 themeToggle.textContent = isLightThemeStored ? "dark_mode" : "light_mode";
 
-/**
- * @brief Événements du formulaire de prompt
- * @details Soumission et upload de fichier
- * @event submit et click
- */
+// Soumission & pièce jointe
 promptForm.addEventListener("submit", handleFormSubmit);
-promptForm
-  .querySelector("#add-file-btn")
-  .addEventListener("click", () => fileInput.click());
+promptForm.querySelector("#add-file-btn").addEventListener("click", () => fileInput.click());
