@@ -419,6 +419,19 @@ const isLightThemeStored = localStorage.getItem("themeColor") === "light_mode";
 document.body.classList.toggle("light-theme", isLightThemeStored);
 themeToggle.textContent = isLightThemeStored ? "dark_mode" : "light_mode";
 
+// Pont Carte -> Chat : clic sur "Conseil IA" sur un parcours sélectionné
+window.addEventListener("amici:ask-route", (ev) => {
+  const route = ev.detail;
+  if (!route) return;
+  currentModel = "amici-parcours";
+  document.querySelectorAll(".suggestions-item").forEach((i) => {
+    i.classList.toggle("active", i.dataset.model === "amici-parcours");
+  });
+  const st = route.stats || {};
+  promptInput.value = `Analyse ce parcours sélectionné sur la carte (« ${route.name} », ${st.distance_km} km, +${st.elevation_gain_m} m D+) et conseille-moi sur l'allure et le matériel adapté.`;
+  promptForm.dispatchEvent(new Event("submit"));
+});
+
 // Soumission & pièce jointe
 promptForm.addEventListener("submit", handleFormSubmit);
 promptForm.querySelector("#add-file-btn").addEventListener("click", () => fileInput.click());

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="AMICI Catalog" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Trail des Monts d'Or · Mont Cindre</name>
+    <desc>Sentiers forestiers, singles ludiques et vue dégagée depuis le Mont Cindre.</desc>
+  </metadata>
+  <trk>
+    <name>Trail des Monts d'Or · Mont Cindre</name>
+    <type>trail</type>
+    <trkseg>
+      <trkpt lat="45.802000" lon="4.812000"><ele>215.0</ele></trkpt>
+      <trkpt lat="45.803062" lon="4.811125"><ele>226.9</ele></trkpt>
+      <trkpt lat="45.804125" lon="4.810250"><ele>238.8</ele></trkpt>
+      <trkpt lat="45.805188" lon="4.809375"><ele>250.6</ele></trkpt>
+      <trkpt lat="45.806250" lon="4.808500"><ele>262.5</ele></trkpt>
+      <trkpt lat="45.807312" lon="4.807625"><ele>274.4</ele></trkpt>
+      <trkpt lat="45.808375" lon="4.806750"><ele>286.2</ele></trkpt>
+      <trkpt lat="45.809438" lon="4.805875"><ele>298.1</ele></trkpt>
+      <trkpt lat="45.810500" lon="4.805000"><ele>310.0</ele></trkpt>
+      <trkpt lat="45.811625" lon="4.804688"><ele>324.4</ele></trkpt>
+      <trkpt lat="45.812750" lon="4.804375"><ele>338.8</ele></trkpt>
+      <trkpt lat="45.813875" lon="4.804062"><ele>353.1</ele></trkpt>
+      <trkpt lat="45.815000" lon="4.803750"><ele>367.5</ele></trkpt>
+      <trkpt lat="45.816125" lon="4.803438"><ele>381.9</ele></trkpt>
+      <trkpt lat="45.817250" lon="4.803125"><ele>396.2</ele></trkpt>
+      <trkpt lat="45.818375" lon="4.802812"><ele>410.6</ele></trkpt>
+      <trkpt lat="45.819500" lon="4.802500"><ele>425.0</ele></trkpt>
+      <trkpt lat="45.820412" lon="4.803250"><ele>430.2</ele></trkpt>
+      <trkpt lat="45.821325" lon="4.804000"><ele>435.5</ele></trkpt>
+      <trkpt lat="45.822237" lon="4.804750"><ele>440.8</ele></trkpt>
+      <trkpt lat="45.823150" lon="4.805500"><ele>446.0</ele></trkpt>
+      <trkpt lat="45.824062" lon="4.806250"><ele>451.2</ele></trkpt>
+      <trkpt lat="45.824975" lon="4.807000"><ele>456.5</ele></trkpt>
+      <trkpt lat="45.825888" lon="4.807750"><ele>461.8</ele></trkpt>
+      <trkpt lat="45.826800" lon="4.808500"><ele>467.0</ele></trkpt>
+      <trkpt lat="45.827575" lon="4.809563"><ele>458.0</ele></trkpt>
+      <trkpt lat="45.828350" lon="4.810625"><ele>449.0</ele></trkpt>
+      <trkpt lat="45.829125" lon="4.811688"><ele>440.0</ele></trkpt>
+      <trkpt lat="45.829900" lon="4.812750"><ele>431.0</ele></trkpt>
+      <trkpt lat="45.830675" lon="4.813813"><ele>422.0</ele></trkpt>
+      <trkpt lat="45.831450" lon="4.814875"><ele>413.0</ele></trkpt>
+      <trkpt lat="45.832225" lon="4.815938"><ele>404.0</ele></trkpt>
+      <trkpt lat="45.833000" lon="4.817000"><ele>395.0</ele></trkpt>
+      <trkpt lat="45.832500" lon="4.818313"><ele>386.9</ele></trkpt>
+      <trkpt lat="45.832000" lon="4.819625"><ele>378.8</ele></trkpt>
+      <trkpt lat="45.831500" lon="4.820938"><ele>370.6</ele></trkpt>
+      <trkpt lat="45.831000" lon="4.822250"><ele>362.5</ele></trkpt>
+      <trkpt lat="45.830500" lon="4.823562"><ele>354.4</ele></trkpt>
+      <trkpt lat="45.830000" lon="4.824875"><ele>346.2</ele></trkpt>
+      <trkpt lat="45.829500" lon="4.826187"><ele>338.1</ele></trkpt>
+      <trkpt lat="45.829000" lon="4.827500"><ele>330.0</ele></trkpt>
+      <trkpt lat="45.827688" lon="4.827937"><ele>336.9</ele></trkpt>
+      <trkpt lat="45.826375" lon="4.828375"><ele>343.8</ele></trkpt>
+      <trkpt lat="45.825063" lon="4.828812"><ele>350.6</ele></trkpt>
+      <trkpt lat="45.823750" lon="4.829250"><ele>357.5</ele></trkpt>
+      <trkpt lat="45.822437" lon="4.829688"><ele>364.4</ele></trkpt>
+      <trkpt lat="45.821125" lon="4.830125"><ele>371.2</ele></trkpt>
+      <trkpt lat="45.819812" lon="4.830563"><ele>378.1</ele></trkpt>
+      <trkpt lat="45.818500" lon="4.831000"><ele>385.0</ele></trkpt>
+      <trkpt lat="45.817437" lon="4.830125"><ele>373.8</ele></trkpt>
+      <trkpt lat="45.816375" lon="4.829250"><ele>362.5</ele></trkpt>
+      <trkpt lat="45.815313" lon="4.828375"><ele>351.2</ele></trkpt>
+      <trkpt lat="45.814250" lon="4.827500"><ele>340.0</ele></trkpt>
+      <trkpt lat="45.813187" lon="4.826625"><ele>328.8</ele></trkpt>
+      <trkpt lat="45.812125" lon="4.825750"><ele>317.5</ele></trkpt>
+      <trkpt lat="45.811063" lon="4.824875"><ele>306.2</ele></trkpt>
+      <trkpt lat="45.810000" lon="4.824000"><ele>295.0</ele></trkpt>
+      <trkpt lat="45.809000" lon="4.822500"><ele>285.0</ele></trkpt>
+      <trkpt lat="45.808000" lon="4.821000"><ele>275.0</ele></trkpt>
+      <trkpt lat="45.807000" lon="4.819500"><ele>265.0</ele></trkpt>
+      <trkpt lat="45.806000" lon="4.818000"><ele>255.0</ele></trkpt>
+      <trkpt lat="45.805000" lon="4.816500"><ele>245.0</ele></trkpt>
+      <trkpt lat="45.804000" lon="4.815000"><ele>235.0</ele></trkpt>
+      <trkpt lat="45.803000" lon="4.813500"><ele>225.0</ele></trkpt>
+      <trkpt lat="45.802000" lon="4.812000"><ele>215.0</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

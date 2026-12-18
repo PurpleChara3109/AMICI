@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="AMICI Catalog" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Tour du Parc de la Tête d'Or</name>
+    <desc>Boucle plate et ombragée idéale pour la reprise, le footing ou le fractionné.</desc>
+  </metadata>
+  <trk>
+    <name>Tour du Parc de la Tête d'Or</name>
+    <type>route</type>
+    <trkseg>
+      <trkpt lat="45.773600" lon="4.847300"><ele>171.0</ele></trkpt>
+      <trkpt lat="45.774467" lon="4.847217"><ele>171.0</ele></trkpt>
+      <trkpt lat="45.775333" lon="4.847133"><ele>171.0</ele></trkpt>
+      <trkpt lat="45.776200" lon="4.847050"><ele>171.0</ele></trkpt>
+      <trkpt lat="45.777067" lon="4.846967"><ele>171.0</ele></trkpt>
+      <trkpt lat="45.777933" lon="4.846883"><ele>171.0</ele></trkpt>
+      <trkpt lat="45.778800" lon="4.846800"><ele>171.0</ele></trkpt>
+      <trkpt lat="45.779533" lon="4.847583"><ele>171.2</ele></trkpt>
+      <trkpt lat="45.780267" lon="4.848367"><ele>171.3</ele></trkpt>
+      <trkpt lat="45.781000" lon="4.849150"><ele>171.5</ele></trkpt>
+      <trkpt lat="45.781733" lon="4.849933"><ele>171.7</ele></trkpt>
+      <trkpt lat="45.782467" lon="4.850717"><ele>171.8</ele></trkpt>
+      <trkpt lat="45.783200" lon="4.851500"><ele>172.0</ele></trkpt>
+      <trkpt lat="45.783300" lon="4.852717"><ele>172.2</ele></trkpt>
+      <trkpt lat="45.783400" lon="4.853933"><ele>172.3</ele></trkpt>
+      <trkpt lat="45.783500" lon="4.855150"><ele>172.5</ele></trkpt>
+      <trkpt lat="45.783600" lon="4.856367"><ele>172.7</ele></trkpt>
+      <trkpt lat="45.783700" lon="4.857583"><ele>172.8</ele></trkpt>
+      <trkpt lat="45.783800" lon="4.858800"><ele>173.0</ele></trkpt>
+      <trkpt lat="45.783233" lon="4.859433"><ele>173.2</ele></trkpt>
+      <trkpt lat="45.782667" lon="4.860067"><ele>173.3</ele></trkpt>
+      <trkpt lat="45.782100" lon="4.860700"><ele>173.5</ele></trkpt>
+      <trkpt lat="45.781533" lon="4.861333"><ele>173.7</ele></trkpt>
+      <trkpt lat="45.780967" lon="4.861967"><ele>173.8</ele></trkpt>
+      <trkpt lat="45.780400" lon="4.862600"><ele>174.0</ele></trkpt>
+      <trkpt lat="45.779583" lon="4.862417"><ele>173.8</ele></trkpt>
+      <trkpt lat="45.778767" lon="4.862233"><ele>173.7</ele></trkpt>
+      <trkpt lat="45.777950" lon="4.862050"><ele>173.5</ele></trkpt>
+      <trkpt lat="45.777133" lon="4.861867"><ele>173.3</ele></trkpt>
+      <trkpt lat="45.776317" lon="4.861683"><ele>173.2</ele></trkpt>
+      <trkpt lat="45.775500" lon="4.861500"><ele>173.0</ele></trkpt>
+      <trkpt lat="45.775050" lon="4.860450"><ele>172.8</ele></trkpt>
+      <trkpt lat="45.774600" lon="4.859400"><ele>172.7</ele></trkpt>
+      <trkpt lat="45.774150" lon="4.858350"><ele>172.5</ele></trkpt>
+      <trkpt lat="45.773700" lon="4.857300"><ele>172.3</ele></trkpt>
+      <trkpt lat="45.773250" lon="4.856250"><ele>172.2</ele></trkpt>
+      <trkpt lat="45.772800" lon="4.855200"><ele>172.0</ele></trkpt>
+      <trkpt lat="45.772933" lon="4.853883"><ele>171.8</ele></trkpt>
+      <trkpt lat="45.773067" lon="4.852567"><ele>171.7</ele></trkpt>
+      <trkpt lat="45.773200" lon="4.851250"><ele>171.5</ele></trkpt>
+      <trkpt lat="45.773333" lon="4.849933"><ele>171.3</ele></trkpt>
+      <trkpt lat="45.773467" lon="4.848617"><ele>171.2</ele></trkpt>
+      <trkpt lat="45.773600" lon="4.847300"><ele>171.0</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

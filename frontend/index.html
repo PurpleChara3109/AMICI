@@ -145,19 +145,32 @@
             </div>
         </div>
 
-        <!-- Panneau Carte Interactive (Leaflet + OpenTopoMap/OSM/IGN + Profil D+ + Export .GPX) -->
-        <aside class="map-panel" id="map-panel" aria-hidden="true">
+        <!-- Panneau Carte Interactive (Parcours existants cliquables + Création IA + Profil D+ + Export .GPX) -->
+        <aside class="map-panel" id="map-panel" aria-hidden="false">
             <div class="map-panel-header">
                 <div class="map-panel-title">
                     <span class="material-symbols-outlined">explore</span>
                     <div>
-                        <h3>Carte &amp; Parcours GPX</h3>
-                        <p id="map-coords-display">Cliquez sur la carte pour placer le départ</p>
+                        <h3>Carte Interactive &amp; Parcours</h3>
+                        <p id="map-coords-display">Sélectionnez un parcours sur la carte ou créez le vôtre</p>
                     </div>
                 </div>
                 <button type="button" class="map-close-btn material-symbols-outlined" id="close-map-btn"
-                    title="Fermer la carte">
+                    title="Masquer la carte">
                     close
+                </button>
+            </div>
+
+            <!-- Onglets : Parcours existants vs Créer / IA -->
+            <div class="map-tabs" role="tablist">
+                <button type="button" class="map-tab active" data-tab="catalog" role="tab" aria-selected="true">
+                    <span class="material-symbols-outlined">map</span>
+                    <span>Parcours existants</span>
+                    <span class="tab-count" id="catalog-count">0</span>
+                </button>
+                <button type="button" class="map-tab" data-tab="create" role="tab" aria-selected="false">
+                    <span class="material-symbols-outlined">add_road</span>
+                    <span>Créer / IA</span>
                 </button>
             </div>
 
@@ -168,7 +181,14 @@
                     <span>Ma position</span>
                 </button>
 
-                <button type="button" class="map-tool-btn" id="map-waypoint-mode-btn"
+                <button type="button" class="map-tool-btn" id="map-import-gpx-btn"
+                    title="Importer un fichier .gpx local sur la carte">
+                    <span class="material-symbols-outlined">upload_file</span>
+                    <span>Importer .gpx</span>
+                </button>
+                <input type="file" id="map-gpx-file-input" accept=".gpx" hidden>
+
+                <button type="button" class="map-tool-btn create-only" id="map-waypoint-mode-btn" hidden
                     title="Cliquer sur la carte pour ajouter des étapes">
                     <span class="material-symbols-outlined">add_location_alt</span>
                     <span>Étapes</span>
@@ -186,14 +206,31 @@
                 </select>
             </div>
 
+            <!-- Filtres parcours existants (onglet Catalogue) -->
+            <div class="catalog-filters" id="catalog-filters">
+                <button type="button" class="filter-chip active" data-filter="all">Tous</button>
+                <button type="button" class="filter-chip" data-filter="route">Route</button>
+                <button type="button" class="filter-chip" data-filter="trail">Trail</button>
+                <button type="button" class="filter-chip" data-filter="facile">Facile</button>
+                <button type="button" class="filter-chip" data-filter="intermediaire">Intermédiaire</button>
+                <button type="button" class="filter-chip" data-filter="difficile">Difficile</button>
+            </div>
+
             <!-- Conteneur Leaflet -->
             <div class="map-canvas-wrap">
                 <div id="leaflet-map"></div>
-                <div class="map-hint-pill">Clic carte : déplacer le départ · Glisser le drapeau</div>
+                <div class="map-hint-pill" id="map-hint-pill">Cliquez un marqueur ou tracé pour sélectionner un parcours</div>
             </div>
 
-            <!-- Contrôles de génération directe -->
-            <div class="map-controls">
+            <!-- Liste scrollable des parcours existants (onglet Catalogue) -->
+            <div class="catalog-list-wrap" id="catalog-panel">
+                <div class="catalog-list" id="catalog-routes-list">
+                    <div class="catalog-loading">Chargement des parcours existants...</div>
+                </div>
+            </div>
+
+            <!-- Contrôles de génération directe (onglet Créer / IA) -->
+            <div class="map-controls" id="create-panel" hidden>
                 <div class="map-control-row">
                     <label for="map-distance-slider">
                         Distance : <strong id="map-distance-value">8 km</strong>
@@ -219,17 +256,24 @@
                 </div>
             </div>
 
-            <!-- Télémétrie + Profil D+/D- + Bouton Télécharger .GPX -->
+            <!-- Télémétrie + Profil D+/D- + Boutons IA & Télécharger .GPX -->
             <div class="map-route-info" id="map-route-info" hidden>
                 <div class="route-info-head">
                     <div>
-                        <h4 id="map-route-title">Parcours généré</h4>
+                        <h4 id="map-route-title">Parcours sélectionné</h4>
                         <span class="route-source-tag" id="map-route-source"></span>
                     </div>
-                    <button type="button" class="gpx-download-btn" id="map-download-gpx-btn" disabled>
-                        <span class="material-symbols-outlined">download</span>
-                        <span>Télécharger .gpx</span>
-                    </button>
+                    <div class="route-head-actions">
+                        <button type="button" class="ask-ai-route-btn" id="map-ask-ai-btn"
+                            title="Demander à l'IA l'allure et le matériel adapté à ce parcours">
+                            <span class="material-symbols-outlined">auto_awesome</span>
+                            <span>Conseil IA</span>
+                        </button>
+                        <button type="button" class="gpx-download-btn" id="map-download-gpx-btn" disabled>
+                            <span class="material-symbols-outlined">download</span>
+                            <span>.gpx</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="route-stats-grid">

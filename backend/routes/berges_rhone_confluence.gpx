@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="AMICI Catalog" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Berges du Rhône &amp; Confluence</name>
+    <desc>Aller-retour roulant au bord de l eau sur pistes piétonnes sécurisées.</desc>
+  </metadata>
+  <trk>
+    <name>Berges du Rhône &amp; Confluence</name>
+    <type>route</type>
+    <trkseg>
+      <trkpt lat="45.768500" lon="4.842800"><ele>170.0</ele></trkpt>
+      <trkpt lat="45.767167" lon="4.842583"><ele>169.8</ele></trkpt>
+      <trkpt lat="45.765833" lon="4.842367"><ele>169.7</ele></trkpt>
+      <trkpt lat="45.764500" lon="4.842150"><ele>169.5</ele></trkpt>
+      <trkpt lat="45.763167" lon="4.841933"><ele>169.3</ele></trkpt>
+      <trkpt lat="45.761833" lon="4.841717"><ele>169.2</ele></trkpt>
+      <trkpt lat="45.760500" lon="4.841500"><ele>169.0</ele></trkpt>
+      <trkpt lat="45.759167" lon="4.841050"><ele>168.8</ele></trkpt>
+      <trkpt lat="45.757833" lon="4.840600"><ele>168.7</ele></trkpt>
+      <trkpt lat="45.756500" lon="4.840150"><ele>168.5</ele></trkpt>
+      <trkpt lat="45.755167" lon="4.839700"><ele>168.3</ele></trkpt>
+      <trkpt lat="45.753833" lon="4.839250"><ele>168.2</ele></trkpt>
+      <trkpt lat="45.752500" lon="4.838800"><ele>168.0</ele></trkpt>
+      <trkpt lat="45.751083" lon="4.837833"><ele>167.8</ele></trkpt>
+      <trkpt lat="45.749667" lon="4.836867"><ele>167.7</ele></trkpt>
+      <trkpt lat="45.748250" lon="4.835900"><ele>167.5</ele></trkpt>
+      <trkpt lat="45.746833" lon="4.834933"><ele>167.3</ele></trkpt>
+      <trkpt lat="45.745417" lon="4.833967"><ele>167.2</ele></trkpt>
+      <trkpt lat="45.744000" lon="4.833000"><ele>167.0</ele></trkpt>
+      <trkpt lat="45.742700" lon="4.831583"><ele>166.8</ele></trkpt>
+      <trkpt lat="45.741400" lon="4.830167"><ele>166.7</ele></trkpt>
+      <trkpt lat="45.740100" lon="4.828750"><ele>166.5</ele></trkpt>
+      <trkpt lat="45.738800" lon="4.827333"><ele>166.3</ele></trkpt>
+      <trkpt lat="45.737500" lon="4.825917"><ele>166.2</ele></trkpt>
+      <trkpt lat="45.736200" lon="4.824500"><ele>166.0</ele></trkpt>
+      <trkpt lat="45.735600" lon="4.823667"><ele>166.0</ele></trkpt>
+      <trkpt lat="45.735000" lon="4.822833"><ele>166.0</ele></trkpt>
+      <trkpt lat="45.734400" lon="4.822000"><ele>166.0</ele></trkpt>
+      <trkpt lat="45.733800" lon="4.821167"><ele>166.0</ele></trkpt>
+      <trkpt lat="45.733200" lon="4.820333"><ele>166.0</ele></trkpt>
+      <trkpt lat="45.732600" lon="4.819500"><ele>166.0</ele></trkpt>
+      <trkpt lat="45.733750" lon="4.820583"><ele>166.2</ele></trkpt>
+      <trkpt lat="45.734900" lon="4.821667"><ele>166.3</ele></trkpt>
+      <trkpt lat="45.736050" lon="4.822750"><ele>166.5</ele></trkpt>
+      <trkpt lat="45.737200" lon="4.823833"><ele>166.7</ele></trkpt>
+      <trkpt lat="45.738350" lon="4.824917"><ele>166.8</ele></trkpt>
+      <trkpt lat="45.739500" lon="4.826000"><ele>167.0</ele></trkpt>
+      <trkpt lat="45.741000" lon="4.827583"><ele>167.3</ele></trkpt>
+      <trkpt lat="45.742500" lon="4.829167"><ele>167.7</ele></trkpt>
+      <trkpt lat="45.744000" lon="4.830750"><ele>168.0</ele></trkpt>
+      <trkpt lat="45.745500" lon="4.832333"><ele>168.3</ele></trkpt>
+      <trkpt lat="45.747000" lon="4.833917"><ele>168.7</ele></trkpt>
+      <trkpt lat="45.748500" lon="4.835500"><ele>169.0</ele></trkpt>
+      <trkpt lat="45.750250" lon="4.836333"><ele>169.2</ele></trkpt>
+      <trkpt lat="45.752000" lon="4.837167"><ele>169.3</ele></trkpt>
+      <trkpt lat="45.753750" lon="4.838000"><ele>169.5</ele></trkpt>
+      <trkpt lat="45.755500" lon="4.838833"><ele>169.7</ele></trkpt>
+      <trkpt lat="45.757250" lon="4.839667"><ele>169.8</ele></trkpt>
+      <trkpt lat="45.759000" lon="4.840500"><ele>170.0</ele></trkpt>
+      <trkpt lat="45.760583" lon="4.840883"><ele>170.0</ele></trkpt>
+      <trkpt lat="45.762167" lon="4.841267"><ele>170.0</ele></trkpt>
+      <trkpt lat="45.763750" lon="4.841650"><ele>170.0</ele></trkpt>
+      <trkpt lat="45.765333" lon="4.842033"><ele>170.0</ele></trkpt>
+      <trkpt lat="45.766917" lon="4.842417"><ele>170.0</ele></trkpt>
+      <trkpt lat="45.768500" lon="4.842800"><ele>170.0</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

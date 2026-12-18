@@ -1,5 +1,5 @@
 # @file requirements.txt
-# @brief Dépendances Python pour le backend AMICI
+# @brief Dépendances Python pour le backend AMICI (Gateway IA + Moteur d'Itinéraires & GPX)
 # @version 3.0.0
 
 sentencepiece
@@ -12,4 +12,3 @@ requests
 google-generativeai
 python-multipart
 python-dotenv
-scikit-learn

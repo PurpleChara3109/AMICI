@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="AMICI Catalog" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Collines Fourvière &amp; Croix-Rousse</name>
+    <desc>Parcours urbain dynamique avec escaliers, panoramas et belles relances.</desc>
+  </metadata>
+  <trk>
+    <name>Collines Fourvière &amp; Croix-Rousse</name>
+    <type>route</type>
+    <trkseg>
+      <trkpt lat="45.762100" lon="4.827700"><ele>174.0</ele></trkpt>
+      <trkpt lat="45.762129" lon="4.826943"><ele>190.0</ele></trkpt>
+      <trkpt lat="45.762157" lon="4.826186"><ele>206.0</ele></trkpt>
+      <trkpt lat="45.762186" lon="4.825429"><ele>222.0</ele></trkpt>
+      <trkpt lat="45.762214" lon="4.824671"><ele>238.0</ele></trkpt>
+      <trkpt lat="45.762243" lon="4.823914"><ele>254.0</ele></trkpt>
+      <trkpt lat="45.762271" lon="4.823157"><ele>270.0</ele></trkpt>
+      <trkpt lat="45.762300" lon="4.822400"><ele>286.0</ele></trkpt>
+      <trkpt lat="45.761714" lon="4.821843"><ele>287.1</ele></trkpt>
+      <trkpt lat="45.761129" lon="4.821286"><ele>288.3</ele></trkpt>
+      <trkpt lat="45.760543" lon="4.820729"><ele>289.4</ele></trkpt>
+      <trkpt lat="45.759957" lon="4.820171"><ele>290.6</ele></trkpt>
+      <trkpt lat="45.759371" lon="4.819614"><ele>291.7</ele></trkpt>
+      <trkpt lat="45.758786" lon="4.819057"><ele>292.9</ele></trkpt>
+      <trkpt lat="45.758200" lon="4.818500"><ele>294.0</ele></trkpt>
+      <trkpt lat="45.759143" lon="4.818029"><ele>289.9</ele></trkpt>
+      <trkpt lat="45.760086" lon="4.817557"><ele>285.7</ele></trkpt>
+      <trkpt lat="45.761029" lon="4.817086"><ele>281.6</ele></trkpt>
+      <trkpt lat="45.761971" lon="4.816614"><ele>277.4</ele></trkpt>
+      <trkpt lat="45.762914" lon="4.816143"><ele>273.3</ele></trkpt>
+      <trkpt lat="45.763857" lon="4.815671"><ele>269.1</ele></trkpt>
+      <trkpt lat="45.764800" lon="4.815200"><ele>265.0</ele></trkpt>
+      <trkpt lat="45.765757" lon="4.815857"><ele>253.6</ele></trkpt>
+      <trkpt lat="45.766714" lon="4.816514"><ele>242.1</ele></trkpt>
+      <trkpt lat="45.767671" lon="4.817171"><ele>230.7</ele></trkpt>
+      <trkpt lat="45.768629" lon="4.817829"><ele>219.3</ele></trkpt>
+      <trkpt lat="45.769586" lon="4.818486"><ele>207.9</ele></trkpt>
+      <trkpt lat="45.770543" lon="4.819143"><ele>196.4</ele></trkpt>
+      <trkpt lat="45.771500" lon="4.819800"><ele>185.0</ele></trkpt>
+      <trkpt lat="45.772114" lon="4.821043"><ele>194.6</ele></trkpt>
+      <trkpt lat="45.772729" lon="4.822286"><ele>204.1</ele></trkpt>
+      <trkpt lat="45.773343" lon="4.823529"><ele>213.7</ele></trkpt>
+      <trkpt lat="45.773957" lon="4.824771"><ele>223.3</ele></trkpt>
+      <trkpt lat="45.774571" lon="4.826014"><ele>232.9</ele></trkpt>
+      <trkpt lat="45.775186" lon="4.827257"><ele>242.4</ele></trkpt>
+      <trkpt lat="45.775800" lon="4.828500"><ele>252.0</ele></trkpt>
+      <trkpt lat="45.776429" lon="4.829314"><ele>252.6</ele></trkpt>
+      <trkpt lat="45.777057" lon="4.830129"><ele>253.1</ele></trkpt>
+      <trkpt lat="45.777686" lon="4.830943"><ele>253.7</ele></trkpt>
+      <trkpt lat="45.778314" lon="4.831757"><ele>254.3</ele></trkpt>
+      <trkpt lat="45.778943" lon="4.832571"><ele>254.9</ele></trkpt>
+      <trkpt lat="45.779571" lon="4.833386"><ele>255.4</ele></trkpt>
+      <trkpt lat="45.780200" lon="4.834200"><ele>256.0</ele></trkpt>
+      <trkpt lat="45.779314" lon="4.834529"><ele>249.4</ele></trkpt>
+      <trkpt lat="45.778429" lon="4.834857"><ele>242.9</ele></trkpt>
+      <trkpt lat="45.777543" lon="4.835186"><ele>236.3</ele></trkpt>
+      <trkpt lat="45.776657" lon="4.835514"><ele>229.7</ele></trkpt>
+      <trkpt lat="45.775771" lon="4.835843"><ele>223.1</ele></trkpt>
+      <trkpt lat="45.774886" lon="4.836171"><ele>216.6</ele></trkpt>
+      <trkpt lat="45.774000" lon="4.836500"><ele>210.0</ele></trkpt>
+      <trkpt lat="45.773071" lon="4.836257"><ele>205.0</ele></trkpt>
+      <trkpt lat="45.772143" lon="4.836014"><ele>200.0</ele></trkpt>
+      <trkpt lat="45.771214" lon="4.835771"><ele>195.0</ele></trkpt>
+      <trkpt lat="45.770286" lon="4.835529"><ele>190.0</ele></trkpt>
+      <trkpt lat="45.769357" lon="4.835286"><ele>185.0</ele></trkpt>
+      <trkpt lat="45.768429" lon="4.835043"><ele>180.0</ele></trkpt>
+      <trkpt lat="45.767500" lon="4.834800"><ele>175.0</ele></trkpt>
+      <trkpt lat="45.766729" lon="4.833786"><ele>174.9</ele></trkpt>
+      <trkpt lat="45.765957" lon="4.832771"><ele>174.7</ele></trkpt>
+      <trkpt lat="45.765186" lon="4.831757"><ele>174.6</ele></trkpt>
+      <trkpt lat="45.764414" lon="4.830743"><ele>174.4</ele></trkpt>
+      <trkpt lat="45.763643" lon="4.829729"><ele>174.3</ele></trkpt>
+      <trkpt lat="45.762871" lon="4.828714"><ele>174.1</ele></trkpt>
+      <trkpt lat="45.762100" lon="4.827700"><ele>174.0</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>
