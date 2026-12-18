@@ -1,10 +1,11 @@
 {
-  "queries": 2000,
-  "users": 400,
+  "queries": 300,
+  "users": 60,
   "candidates_per_query": 6,
-  "engine": "demo",
+  "city": "lyon",
+  "engine": "reel",
   "seed": 42,
-  "rows": 12000,
+  "rows": 1904,
   "weights": {
     "distance": 1.0,
     "dplus": 1.5,
@@ -13,8 +14,13 @@
     "start_over": 1.0,
     "start": 0.2,
     "not_loop": 2.0,
+    "terrain": 0.8,
+    "catalog": 1.0,
     "noise": 0.3
   },
+  "catalog_routes": 5,
+  "queries_with_catalog_candidate": 0.2567,
+  "catalog_chosen_rate": 0.0523,
   "reject_all_below": -1.5,
   "niveaux": {
     "debutant": [
@@ -62,8 +68,14 @@
     "start_is_nature",
     "start_is_sport",
     "start_is_acces",
-    "loop_closed"
+    "loop_closed",
+    "is_catalog",
+    "terrain_match"
   ],
-  "baseline_heuristic_top1": 0.301,
-  "reject_all_rate": 0.123
+  "baseline_heuristic_top1": 0.6405,
+  "reject_all_rate": 0.49,
+  "cache": {
+    "hits": 49,
+    "misses": 1751
+  }
 }

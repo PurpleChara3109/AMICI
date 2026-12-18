@@ -1,14 +1,17 @@
 """
-P1 - Collecte des lieux de départ « Running Solo Angers » via OpenStreetMap (Overpass).
+P1 - Collecte des lieux de départ « Running Solo » via OpenStreetMap (Overpass). Ville par défaut : Lyon.
 
 Gratuit, sans clé, licence ODbL (citer « © contributeurs OpenStreetMap »).
 Sortie : même schéma CSV que collect_places.py, pour que le DBSCAN ne change pas.
 
 Usage
 -----
-    python collect_osm.py                         # télécharge et écrit lieux_angers_osm.csv
+    python collect_osm.py                         # télécharge et écrit lieux_lyon_osm.csv
+    python collect_osm.py --city angers           # autre ville configurée dans CITIES
     python collect_osm.py --print-url             # affiche un lien à ouvrir dans le navigateur
-    python collect_osm.py --input angers.json     # convertit un fichier déjà téléchargé
+    python collect_osm.py --input lyon.json       # convertit un fichier déjà téléchargé
+
+Pour le backend : python collect_osm.py --output backend/data/lieux_lyon_osm.csv
 """
 from __future__ import annotations
 
@@ -20,8 +23,15 @@ import sys
 import urllib.parse
 from datetime import datetime, timezone
 
-CENTER = (47.4784, -0.5632)
-RADIUS_KM = 10.0
+# centre (lat, lon) et rayon de collecte par ville
+CITIES = {
+    # Lyon : Bellecour/Presqu'île, 12 km pour inclure les Monts d'Or (catalogue GPX backend/routes/)
+    "lyon": {"center": (45.7640, 4.8357), "radius_km": 12.0},
+    "angers": {"center": (47.4784, -0.5632), "radius_km": 10.0},
+}
+DEFAULT_CITY = "lyon"
+CENTER = CITIES[DEFAULT_CITY]["center"]
+RADIUS_KM = CITIES[DEFAULT_CITY]["radius_km"]
 ENDPOINT = "https://overpass-api.de/api/interpreter"
 
 # tag OSM -> (catégorie, type lisible)
@@ -49,8 +59,8 @@ def build_query(center=CENTER, radius_km=RADIUS_KM) -> str:
     return "[out:json][timeout:120];\n(\n" + "\n".join(lines) + "\n);\nout center tags;"
 
 
-def download_url() -> str:
-    return ENDPOINT + "?data=" + urllib.parse.quote(build_query())
+def download_url(center=CENTER, radius_km=RADIUS_KM) -> str:
+    return ENDPOINT + "?data=" + urllib.parse.quote(build_query(center, radius_km))
 
 
 def haversine_km(lat1, lon1, lat2, lon2) -> float:
@@ -67,7 +77,8 @@ def classify(tags: dict) -> tuple[str, str] | None:
     return None
 
 
-def to_rows(data: dict, keep_unnamed_parking: bool = False) -> list[dict]:
+def to_rows(data: dict, keep_unnamed_parking: bool = False,
+            center=CENTER, radius_km=RADIUS_KM) -> list[dict]:
     rows, now = {}, datetime.now(timezone.utc).isoformat()
     for el in data.get("elements", []):
         tags = el.get("tags", {})
@@ -83,8 +94,8 @@ def to_rows(data: dict, keep_unnamed_parking: bool = False) -> list[dict]:
         name = tags.get("name")
         if not name and typ in ("parking", "pitch") and not keep_unnamed_parking:
             continue  # des milliers de parkings/terrains sans nom = bruit pour le DBSCAN
-        d = haversine_km(*CENTER, lat, lon)
-        if d > RADIUS_KM:
+        d = haversine_km(*center, lat, lon)
+        if d > radius_km:
             continue
         pid = f"osm:{el['type']}/{el['id']}"
         addr = " ".join(filter(None, [tags.get("addr:housenumber"), tags.get("addr:street"),
@@ -104,15 +115,18 @@ def write_csv(rows: list[dict], path: str) -> None:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--city", choices=sorted(CITIES), default=DEFAULT_CITY)
     ap.add_argument("--input", help="fichier JSON Overpass déjà téléchargé")
-    ap.add_argument("--output", default="lieux_angers_osm.csv")
+    ap.add_argument("--output", help="défaut : lieux_<ville>_osm.csv")
     ap.add_argument("--print-url", action="store_true")
     ap.add_argument("--keep-unnamed", action="store_true",
                     help="garder parkings et terrains sans nom")
     args = ap.parse_args(argv)
+    center, radius_km = CITIES[args.city]["center"], CITIES[args.city]["radius_km"]
+    args.output = args.output or f"lieux_{args.city}_osm.csv"
 
     if args.print_url:
-        print(download_url())
+        print(download_url(center, radius_km))
         return 0
 
     if args.input:
@@ -121,7 +135,7 @@ def main(argv=None) -> int:
     else:
         import requests
         print("Téléchargement Overpass (peut prendre 30-60 s)…")
-        r = requests.post(ENDPOINT, data={"data": build_query()}, timeout=180,
+        r = requests.post(ENDPOINT, data={"data": build_query(center, radius_km)}, timeout=180,
                           headers={"User-Agent": "ESEO-SISE-IA-PoV/1.0"})
         if r.status_code != 200:
             print(f"Erreur Overpass {r.status_code} : {r.text[:300]}", file=sys.stderr)
@@ -130,7 +144,7 @@ def main(argv=None) -> int:
             return 1
         data = r.json()
 
-    rows = to_rows(data, args.keep_unnamed)
+    rows = to_rows(data, args.keep_unnamed, center, radius_km)
     write_csv(rows, args.output)
     by_cat = {}
     for row in rows:

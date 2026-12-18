@@ -3,8 +3,9 @@
 @brief Génération de parcours candidats + extraction de features pour le classement (learning-to-rank)
 @details Pour une demande (position + préférences), AMICI ne génère plus UN parcours mais N candidats :
          - plusieurs points de départ : la position de l'utilisateur + des zones de départ
-           issues d'un DBSCAN sur les lieux OSM (collect_osm.py -> data/lieux_angers_osm.csv)
+           issues d'un DBSCAN sur les lieux OSM (collect_osm.py -> data/lieux_lyon_osm.csv)
          - plusieurs variantes (seed) par départ
+         - les parcours du catalogue GPX (backend/routes/, catalog.py) proches et de distance compatible
          Chaque candidat reçoit un vecteur de features (écart de distance, D+/km, part nature,
          virages/km, distance au départ...) utilisé :
          - aujourd'hui par heuristic_score() (baseline sans apprentissage)
@@ -22,7 +23,10 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from routing import _haversine_km, generate_route_data
 
-DEFAULT_PLACES_CSV = os.path.join(os.path.dirname(__file__), "data", "lieux_angers_osm.csv")
+# Lieux OSM de la ville servie (python collect_osm.py --output backend/data/lieux_lyon_osm.csv)
+DEFAULT_PLACES_CSV = os.getenv(
+    "AMICI_PLACES_CSV", os.path.join(os.path.dirname(__file__), "data", "lieux_lyon_osm.csv")
+)
 
 DEFAULT_PREFS: Dict[str, Any] = {
     "distance_km": 8.0,
@@ -46,7 +50,11 @@ FEATURE_NAMES: List[str] = [
     "start_is_sport",
     "start_is_acces",
     "loop_closed",
+    "is_catalog",       # parcours existant du catalogue GPX (vs boucle générée)
+    "terrain_match",    # terrain du parcours == terrain demandé (toujours 1 pour une boucle générée)
 ]
+
+CATALOG_MAX_DIST_ERROR = 0.5  # un parcours catalogue n'est proposé que si sa distance est à ±50 % de la demande
 
 NATURE_RADIUS_KM = 0.25   # un point du tracé est "nature" s'il est à < 250 m d'un parc/jardin/réserve
 TURN_ANGLE_DEG = 60.0     # changement de cap compté comme un virage
@@ -59,7 +67,7 @@ RESAMPLE_STEP_KM = 0.05   # ré-échantillonnage tous les 50 m avant de compter 
 def load_places(csv_path: str = DEFAULT_PLACES_CSV) -> List[Dict[str, Any]]:
     """
     Charge le CSV produit par collect_osm.py. Renvoie [] si le fichier n'existe pas.
-    Les jardins sans nom (~1 400 à Angers, quasi tous privés) sont ignorés : ils faussent nature_share.
+    Les jardins sans nom (~3 150 à Lyon, ~1 400 à Angers, quasi tous privés) sont ignorés : ils faussent nature_share.
     """
     if not os.path.exists(csv_path):
         return []
@@ -266,6 +274,8 @@ def compute_features(
         "start_is_sport": float(cat == "sport"),
         "start_is_acces": float(cat == "acces"),
         "loop_closed": float(_haversine_km(first[1], first[0], last[1], last[0]) < 0.1),
+        "is_catalog": float(cat == "catalog"),
+        "terrain_match": float(route.get("terrain", prefs.get("terrain")) == prefs.get("terrain")),
     }
 
 
@@ -285,11 +295,56 @@ def heuristic_score(features: Dict[str, float], prefs: Dict[str, Any]) -> float:
         score -= 1.0 * features["nature_share"]
     score -= 0.3 * features["start_offset_km"]
     score -= 0.05 * features["turns_per_km"]
+    score -= 1.0 * (1.0 - features["terrain_match"])
+    score += 0.2 * features["is_catalog"]  # parcours testés et choisis par un humain
     return round(score, 4)
 
 
 # --------------------------------------------------------------------------------------
-# 3. Génération des candidats
+# 3. Parcours du catalogue GPX
+# --------------------------------------------------------------------------------------
+_CATALOG_CACHE: Optional[List[Dict[str, Any]]] = None
+
+
+def load_catalog() -> List[Dict[str, Any]]:
+    """Catalogue GPX (backend/routes/*.gpx), chargé une seule fois."""
+    global _CATALOG_CACHE
+    if _CATALOG_CACHE is None:
+        from catalog import load_catalog_routes
+        _CATALOG_CACHE = load_catalog_routes()
+    return _CATALOG_CACHE
+
+
+def pick_catalog_routes(
+    lat: float,
+    lon: float,
+    catalog: Sequence[Dict[str, Any]],
+    prefs: Dict[str, Any],
+    max_routes: int = 2,
+) -> List[Tuple[Dict[str, Any], Dict[str, Any]]]:
+    """
+    Parcours du catalogue dont le départ est à <= max_start_km et la distance à ±50 % de la demande.
+    Renvoie [(start, route)] ; le terrain n'est PAS filtré (feature terrain_match, au modèle de trancher).
+    """
+    target = float(prefs.get("distance_km") or DEFAULT_PREFS["distance_km"])
+    max_km = float(prefs.get("max_start_km") or 0)
+    picked = []
+    for route in catalog:
+        d_start = _haversine_km(lat, lon, route["start"]["lat"], route["start"]["lon"])
+        dist_err = abs(route["stats"]["distance_km"] - target) / target
+        if d_start <= max_km and dist_err <= CATALOG_MAX_DIST_ERROR:
+            picked.append((d_start, dist_err, route))
+    picked.sort(key=lambda t: (t[1], t[0]))
+    out = []
+    for d_start, _, route in picked[:max_routes]:
+        start = {"lat": route["start"]["lat"], "lon": route["start"]["lon"], "category": "catalog",
+                 "name": route["name"], "offset_km": round(d_start, 3)}
+        out.append((start, dict(route)))  # copie : on ajoute des clés par requête
+    return out
+
+
+# --------------------------------------------------------------------------------------
+# 4. Génération des candidats
 # --------------------------------------------------------------------------------------
 RouteFn = Callable[..., Dict[str, Any]]
 
@@ -305,12 +360,15 @@ def generate_candidates(
     offline: bool = False,
     max_workers: int = 4,
     base_seed: int = 1,
+    catalog: Optional[Sequence[Dict[str, Any]]] = None,
+    max_catalog: int = 2,
 ) -> List[Dict[str, Any]]:
     """
-    Génère n parcours candidats (boucles) répartis entre la position de l'utilisateur
-    et les zones de départ proches, chacun avec ses features et son score baseline.
-    Les candidats sont renvoyés triés par heuristic_score décroissant.
-    zones / nature_places : si None, chargés depuis data/lieux_angers_osm.csv.
+    Génère n boucles candidates réparties entre la position de l'utilisateur et les zones de départ
+    proches, + jusqu'à max_catalog parcours du catalogue GPX compatibles. Chaque candidat a ses
+    features et son score baseline ; renvoyés triés par heuristic_score décroissant.
+    zones / nature_places : si None, chargés depuis DEFAULT_PLACES_CSV.
+    catalog : si None, catalogue backend/routes/ ; [] pour le désactiver.
     """
     prefs = {**DEFAULT_PREFS, **(prefs or {})}
     if zones is None or nature_places is None:
@@ -340,8 +398,12 @@ def generate_candidates(
             return None
         return start, seed, route
 
-    with ThreadPoolExecutor(max_workers=max(1, min(max_workers, len(jobs)))) as pool:
+    with ThreadPoolExecutor(max_workers=max(1, min(max_workers, len(jobs) or 1))) as pool:
         results = [r for r in pool.map(_run, jobs) if r is not None]
+
+    catalog = load_catalog() if catalog is None else catalog
+    for start, route in pick_catalog_routes(lat, lon, catalog, prefs, max_catalog):
+        results.append((start, None, route))
 
     candidates = []
     for idx, (start, seed, route) in enumerate(results):

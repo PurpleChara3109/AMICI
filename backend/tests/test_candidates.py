@@ -67,7 +67,8 @@ def test_generate_candidates_offline():
     zones = cd.cluster_start_points(PLACES)
     nature = [p for p in PLACES if p["category"] == "nature"]
     prefs = {"distance_km": 6, "ambiance": "nature"}
-    cands = cd.generate_candidates(LAT, LON, prefs, n=6, zones=zones, nature_places=nature, offline=True)
+    cands = cd.generate_candidates(LAT, LON, prefs, n=6, zones=zones, nature_places=nature,
+                                   offline=True, catalog=[])
     assert len(cands) == 6
     assert {c["source"] for c in cands} == {"demo-offline"}
     assert [c["score"] for c in cands] == sorted((c["score"] for c in cands), reverse=True)
@@ -75,6 +76,8 @@ def test_generate_candidates_offline():
         assert set(c["features"]) == set(cd.FEATURE_NAMES)
         assert 0.0 <= c["features"]["nature_share"] <= 1.0
         assert c["features"]["loop_closed"] == 1.0
+        assert c["features"]["is_catalog"] == 0.0
+        assert c["features"]["terrain_match"] == 1.0
     # 3 départs (utilisateur + 2 zones) x 2 variantes
     assert len({(c["start_point"]["lat"], c["seed"]) for c in cands}) == 6
 
@@ -88,10 +91,40 @@ def test_un_candidat_en_echec_ne_casse_pas_les_autres():
             raise RuntimeError("API down")
         return cd.generate_route_data(**kw)
 
-    cands = cd.generate_candidates(LAT, LON, {}, n=4, zones=[], nature_places=[], route_fn=flaky, offline=True)
+    cands = cd.generate_candidates(LAT, LON, {}, n=4, zones=[], nature_places=[], route_fn=flaky,
+                                   offline=True, catalog=[])
     assert calls["n"] == 4
     # sans zone : 4 variantes (seeds 1..4) depuis la position utilisateur, la seed 2 échoue
     assert sorted(c["seed"] for c in cands) == [1, 3, 4]
+
+
+def _catalog_route(name, lat, lon, km, terrain="route"):
+    """Faux parcours catalogue : boucle démo hors-ligne requalifiée en 'catalog-gpx'."""
+    r = cd.generate_route_data(lat, lon, km, terrain=terrain, offline=True, name=name)
+    r.update(id=name, source="catalog-gpx", terrain=terrain)
+    return r
+
+
+def test_catalogue_filtre_distance_depart_et_ecart_de_km():
+    catalog = [
+        _catalog_route("proche_ok", 47.480, -0.563, 8),         # ~0.2 km, 8 km -> retenu
+        _catalog_route("proche_trop_long", 47.480, -0.563, 20),  # distance hors ±50 %
+        _catalog_route("trop_loin", 47.600, -0.563, 8),          # départ à ~13 km
+        _catalog_route("trail_proche", 47.479, -0.564, 7, terrain="trail"),
+    ]
+    prefs = {**cd.DEFAULT_PREFS, "distance_km": 8, "terrain": "route", "max_start_km": 3}
+    picked = cd.pick_catalog_routes(LAT, LON, catalog, prefs, max_routes=5)
+    assert [r["name"] for _, r in picked] == ["proche_ok", "trail_proche"]  # trié par écart de distance
+    assert all(s["category"] == "catalog" for s, _ in picked)
+
+    cands = cd.generate_candidates(LAT, LON, prefs, n=2, zones=[], nature_places=[],
+                                   offline=True, catalog=catalog)
+    cat = {c["name"]: c["features"] for c in cands if c["features"]["is_catalog"] == 1.0}
+    assert set(cat) == {"proche_ok", "trail_proche"}
+    assert cat["proche_ok"]["terrain_match"] == 1.0
+    assert cat["trail_proche"]["terrain_match"] == 0.0
+    assert len(cands) == 4
+    assert "candidate_id" not in catalog[0]  # le catalogue partagé n'est pas modifié
 
 
 def test_heuristique_prefere_la_bonne_distance():

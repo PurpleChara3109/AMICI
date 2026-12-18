@@ -5,7 +5,8 @@
          On simule donc des coureurs avec des préférences CACHÉES (tolérance au D+, goût pour la nature,
          aversion aux virages...) qui ne donnent à AMICI que des préférences DÉCLARÉES (distance, terrain,
          ambiance, distance max au départ).
-         Pour chaque demande, AMICI génère N candidats (backend/candidates.py) ; une fonction d'utilité
+         Pour chaque demande, AMICI génère N candidats (backend/candidates.py : boucles générées + parcours
+         du catalogue GPX backend/routes/ compatibles) ; une fonction d'utilité
          cachée + bruit simule le parcours choisi (téléchargé) et une pertinence graduée 0..3.
 
          Le modèle de ranking devra retrouver ces préférences cachées à partir des features :
@@ -13,12 +14,15 @@
 
 Usage
 -----
-    python ml/synth_dataset.py                          # 2000 demandes, moteur démo (hors-ligne, ~1 min)
+    python ml/synth_dataset.py                          # 2000 demandes à Lyon, moteur démo (hors-ligne, ~1 min)
     python ml/synth_dataset.py --engine reel --queries 300
-        # vrais tracés OSRM + altitudes Open-Meteo, mis en cache dans ml/data/route_cache.jsonl
+        # vrais tracés OSRM + altitudes Open-Meteo, mis en cache dans ml/data/route_cache_<ville>.jsonl
         # (API publiques gratuites : rester raisonnable sur --queries, relancer réutilise le cache)
 
-Sortie : ml/data/synth_candidates.csv (1 ligne = 1 candidat, groupé par query_id) + synth_meta.json
+Prérequis : python collect_osm.py --output backend/data/lieux_lyon_osm.csv
+
+Sortie : ml/data/synth_candidates_<ville>_<moteur>.csv (1 ligne = 1 candidat, groupé par query_id)
+         + synth_meta_<ville>_<moteur>.json
 """
 from __future__ import annotations
 
@@ -35,12 +39,15 @@ from typing import Any, Dict, List
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "backend"))
+sys.path.insert(0, os.path.join(HERE, ".."))
 
-from candidates import FEATURE_NAMES, generate_candidates, load_start_points  # noqa: E402
+from candidates import FEATURE_NAMES, generate_candidates, load_catalog, load_start_points  # noqa: E402
+from collect_osm import CITIES, DEFAULT_CITY  # noqa: E402
 from routing import generate_route_data  # noqa: E402
 
-CENTER = (47.4784, -0.5632)  # Angers, comme collect_osm.py
-HOME_RADIUS_KM = 5.0
+CITY = DEFAULT_CITY            # "lyon" : lieux OSM + catalogue GPX backend/routes/
+CENTER = CITIES[CITY]["center"]
+HOME_RADIUS_KM = 6.0           # domiciles des coureurs simulés autour du centre
 
 NIVEAUX = {
     #                proba, distances cibles (km),       tolérance D+ (m/km) moyenne, écart-type
@@ -58,6 +65,8 @@ WEIGHTS = {
     "start_over": 1.0,   # km au-delà de la distance max acceptée pour rejoindre le départ
     "start": 0.2,        # coût de chaque km pour rejoindre le départ
     "not_loop": 2.0,     # boucle qui ne revient pas au départ
+    "terrain": 0.8,      # parcours catalogue sur un autre terrain que celui demandé
+    "catalog": 1.0,      # hidden_catalog_affinity * is_catalog (parcours "testés" appréciés ou non)
     "noise": 0.3,        # échelle du bruit de Gumbel (choix humain imparfait)
 }
 REJECT_ALL_BELOW = -1.5  # si même le meilleur candidat est sous ce seuil : "propose autre chose" (aucun choix)
@@ -100,6 +109,7 @@ def sample_user(rng: random.Random, user_id: int) -> Dict[str, Any]:
         "hidden_nature_affinity": round(nature_affinity, 3),
         "hidden_turn_aversion": round(rng.random(), 3),
         "hidden_dist_tolerance": round(rng.uniform(0.08, 0.25), 3),
+        "hidden_catalog_affinity": round(rng.uniform(-0.2, 0.6), 3),
     }
 
 
@@ -130,6 +140,8 @@ def hidden_utility(f: Dict[str, float], user: Dict[str, Any], prefs: Dict[str, A
     u -= w["start_over"] * max(0.0, f["start_offset_km"] - prefs["max_start_km"])
     u -= w["start"] * f["start_offset_km"]
     u -= w["not_loop"] * (1.0 - f["loop_closed"])
+    u -= w["terrain"] * (1.0 - f["terrain_match"])
+    u += w["catalog"] * user["hidden_catalog_affinity"] * f["is_catalog"]
     return u
 
 
@@ -198,7 +210,7 @@ class CachedRouteFn:
 # --------------------------------------------------------------------------------------
 USER_COLS = ["niveau", "terrain", "ambiance", "max_start_km",
              "hidden_dplus_tol_per_km", "hidden_nature_affinity",
-             "hidden_turn_aversion", "hidden_dist_tolerance"]
+             "hidden_turn_aversion", "hidden_dist_tolerance", "hidden_catalog_affinity"]
 PREF_COLS = ["pref_distance_km", "pref_dplus_max"]
 
 
@@ -209,25 +221,29 @@ def main(argv=None) -> int:
     ap.add_argument("--candidates", type=int, default=6, help="candidats par demande")
     ap.add_argument("--engine", choices=["demo", "reel"], default="demo")
     ap.add_argument("--seed", type=int, default=42)
-    ap.add_argument("--out", default=os.path.join(HERE, "data", "synth_candidates.csv"))
+    ap.add_argument("--out", help="défaut : ml/data/synth_candidates_<ville>_<moteur>.csv")
+    ap.add_argument("--no-catalog", action="store_true", help="sans les parcours du catalogue GPX")
     args = ap.parse_args(argv)
+    args.out = args.out or os.path.join(HERE, "data", f"synth_candidates_{CITY}_{args.engine}.csv")
 
     rng = random.Random(args.seed)
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     zones, nature = load_start_points()
     if not zones:
-        print("ATTENTION : backend/data/lieux_angers_osm.csv absent -> départs = position utilisateur uniquement.\n"
-              "  Lancez : python collect_osm.py --output backend/data/lieux_angers_osm.csv", file=sys.stderr)
+        print(f"ATTENTION : backend/data/lieux_{CITY}_osm.csv absent -> départs = position utilisateur uniquement.\n"
+              f"  Lancez : python collect_osm.py --city {CITY} --output backend/data/lieux_{CITY}_osm.csv",
+              file=sys.stderr)
+    catalog = [] if args.no_catalog else load_catalog()
 
     offline = args.engine == "demo"
-    route_fn = generate_route_data if offline else CachedRouteFn(os.path.join(HERE, "data", "route_cache.jsonl"))
+    route_fn = generate_route_data if offline else CachedRouteFn(os.path.join(HERE, "data", f"route_cache_{CITY}.jsonl"))
 
     n_users = args.users or max(1, args.queries // 5)
     users = [sample_user(rng, uid) for uid in range(n_users)]
 
     columns = (["query_id", "user_id", "candidate_id"] + USER_COLS + PREF_COLS + FEATURE_NAMES
                + ["source", "heuristic_score", "utility", "label", "chosen", "reject_all"])
-    n_rows = n_reject = heur_top1 = 0
+    n_rows = n_reject = heur_top1 = q_with_catalog = catalog_chosen = 0
     t0 = time.time()
     with open(args.out, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=columns)
@@ -239,6 +255,7 @@ def main(argv=None) -> int:
                 req["lat"], req["lon"], req["prefs"], n=args.candidates,
                 zones=zones, nature_places=nature, route_fn=route_fn, offline=offline,
                 max_workers=2 if not offline else 4, base_seed=rng.randint(1, 50),
+                catalog=catalog,
             )
             if not cands:
                 continue
@@ -247,6 +264,8 @@ def main(argv=None) -> int:
             n_reject += labels[0]["reject_all"]
             # baseline : les candidats sont triés par heuristic_score -> le 1er est le choix heuristique
             heur_top1 += labels[0]["chosen"]
+            q_with_catalog += any(c["features"]["is_catalog"] for c in cands)
+            catalog_chosen += sum(lab["chosen"] for c, lab in zip(cands, labels) if c["features"]["is_catalog"])
             for c, u, lab in zip(cands, utils, labels):
                 row = {"query_id": qid, "user_id": user["user_id"], "candidate_id": c["candidate_id"],
                        **{k: user[k] for k in USER_COLS},
@@ -262,7 +281,10 @@ def main(argv=None) -> int:
     answered = args.queries - n_reject
     meta = {
         "queries": args.queries, "users": n_users, "candidates_per_query": args.candidates,
-        "engine": args.engine, "seed": args.seed, "rows": n_rows, "weights": WEIGHTS,
+        "city": CITY, "engine": args.engine, "seed": args.seed, "rows": n_rows, "weights": WEIGHTS,
+        "catalog_routes": len(catalog),
+        "queries_with_catalog_candidate": round(q_with_catalog / max(args.queries, 1), 4),
+        "catalog_chosen_rate": round(catalog_chosen / max(args.queries - n_reject, 1), 4),
         "reject_all_below": REJECT_ALL_BELOW, "niveaux": {k: v[1:] for k, v in NIVEAUX.items()},
         "feature_names": FEATURE_NAMES,
         "baseline_heuristic_top1": round(heur_top1 / max(answered, 1), 4),
@@ -270,11 +292,15 @@ def main(argv=None) -> int:
     }
     if isinstance(route_fn, CachedRouteFn):
         meta["cache"] = {"hits": route_fn.hits, "misses": route_fn.misses}
-    with open(os.path.splitext(args.out)[0].replace("synth_candidates", "synth_meta") + ".json", "w",
-              encoding="utf-8") as f:
+    meta_path = os.path.join(os.path.dirname(args.out),
+                             os.path.basename(args.out).replace("synth_candidates", "synth_meta")
+                             .rsplit(".", 1)[0] + ".json")
+    with open(meta_path, "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=2, ensure_ascii=False)
 
     print(f"{n_rows} lignes -> {args.out} ({time.time() - t0:.0f}s)")
+    print(f"Demandes avec au moins un parcours catalogue : {meta['queries_with_catalog_candidate']:.1%} "
+          f"| catalogue choisi : {meta['catalog_chosen_rate']:.1%} des demandes satisfaites")
     print(f"Demandes rejetées en bloc (aucun candidat acceptable) : {meta['reject_all_rate']:.1%}")
     print(f"Baseline heuristique : top-1 = choix simulé dans {meta['baseline_heuristic_top1']:.1%} des cas "
           f"(hasard ≈ {1 / args.candidates:.1%})")
