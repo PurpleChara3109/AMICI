@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="AMICI Catalog" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Grand Trail du Mont Verdun</name>
+    <desc>Boucle trail exigeante enchaînant Mont Thou, Mont Verdun et crêtes des Monts d Or.</desc>
+  </metadata>
+  <trk>
+    <name>Grand Trail du Mont Verdun</name>
+    <type>trail</type>
+    <trkseg>
+      <trkpt lat="45.823000" lon="4.795000"><ele>280.0</ele></trkpt>
+      <trkpt lat="45.824278" lon="4.794278"><ele>296.7</ele></trkpt>
+      <trkpt lat="45.825556" lon="4.793556"><ele>313.3</ele></trkpt>
+      <trkpt lat="45.826833" lon="4.792833"><ele>330.0</ele></trkpt>
+      <trkpt lat="45.828111" lon="4.792111"><ele>346.7</ele></trkpt>
+      <trkpt lat="45.829389" lon="4.791389"><ele>363.3</ele></trkpt>
+      <trkpt lat="45.830667" lon="4.790667"><ele>380.0</ele></trkpt>
+      <trkpt lat="45.831944" lon="4.789944"><ele>396.7</ele></trkpt>
+      <trkpt lat="45.833222" lon="4.789222"><ele>413.3</ele></trkpt>
+      <trkpt lat="45.834500" lon="4.788500"><ele>430.0</ele></trkpt>
+      <trkpt lat="45.835944" lon="4.788222"><ele>451.1</ele></trkpt>
+      <trkpt lat="45.837389" lon="4.787944"><ele>472.2</ele></trkpt>
+      <trkpt lat="45.838833" lon="4.787667"><ele>493.3</ele></trkpt>
+      <trkpt lat="45.840278" lon="4.787389"><ele>514.4</ele></trkpt>
+      <trkpt lat="45.841722" lon="4.787111"><ele>535.6</ele></trkpt>
+      <trkpt lat="45.843167" lon="4.786833"><ele>556.7</ele></trkpt>
+      <trkpt lat="45.844611" lon="4.786556"><ele>577.8</ele></trkpt>
+      <trkpt lat="45.846056" lon="4.786278"><ele>598.9</ele></trkpt>
+      <trkpt lat="45.847500" lon="4.786000"><ele>620.0</ele></trkpt>
+      <trkpt lat="45.848722" lon="4.786944"><ele>607.8</ele></trkpt>
+      <trkpt lat="45.849944" lon="4.787889"><ele>595.6</ele></trkpt>
+      <trkpt lat="45.851167" lon="4.788833"><ele>583.3</ele></trkpt>
+      <trkpt lat="45.852389" lon="4.789778"><ele>571.1</ele></trkpt>
+      <trkpt lat="45.853611" lon="4.790722"><ele>558.9</ele></trkpt>
+      <trkpt lat="45.854833" lon="4.791667"><ele>546.7</ele></trkpt>
+      <trkpt lat="45.856056" lon="4.792611"><ele>534.4</ele></trkpt>
+      <trkpt lat="45.857278" lon="4.793556"><ele>522.2</ele></trkpt>
+      <trkpt lat="45.858500" lon="4.794500"><ele>510.0</ele></trkpt>
+      <trkpt lat="45.858889" lon="4.796444"><ele>502.8</ele></trkpt>
+      <trkpt lat="45.859278" lon="4.798389"><ele>495.6</ele></trkpt>
+      <trkpt lat="45.859667" lon="4.800333"><ele>488.3</ele></trkpt>
+      <trkpt lat="45.860056" lon="4.802278"><ele>481.1</ele></trkpt>
+      <trkpt lat="45.860444" lon="4.804222"><ele>473.9</ele></trkpt>
+      <trkpt lat="45.860833" lon="4.806167"><ele>466.7</ele></trkpt>
+      <trkpt lat="45.861222" lon="4.808111"><ele>459.4</ele></trkpt>
+      <trkpt lat="45.861611" lon="4.810056"><ele>452.2</ele></trkpt>
+      <trkpt lat="45.862000" lon="4.812000"><ele>445.0</ele></trkpt>
+      <trkpt lat="45.861056" lon="4.813333"><ele>463.1</ele></trkpt>
+      <trkpt lat="45.860111" lon="4.814667"><ele>481.2</ele></trkpt>
+      <trkpt lat="45.859167" lon="4.816000"><ele>499.3</ele></trkpt>
+      <trkpt lat="45.858222" lon="4.817333"><ele>517.4</ele></trkpt>
+      <trkpt lat="45.857278" lon="4.818667"><ele>535.6</ele></trkpt>
+      <trkpt lat="45.856333" lon="4.820000"><ele>553.7</ele></trkpt>
+      <trkpt lat="45.855389" lon="4.821333"><ele>571.8</ele></trkpt>
+      <trkpt lat="45.854444" lon="4.822667"><ele>589.9</ele></trkpt>
+      <trkpt lat="45.853500" lon="4.824000"><ele>608.0</ele></trkpt>
+      <trkpt lat="45.852222" lon="4.824278"><ele>594.9</ele></trkpt>
+      <trkpt lat="45.850944" lon="4.824556"><ele>581.8</ele></trkpt>
+      <trkpt lat="45.849667" lon="4.824833"><ele>568.7</ele></trkpt>
+      <trkpt lat="45.848389" lon="4.825111"><ele>555.6</ele></trkpt>
+      <trkpt lat="45.847111" lon="4.825389"><ele>542.4</ele></trkpt>
+      <trkpt lat="45.845833" lon="4.825667"><ele>529.3</ele></trkpt>
+      <trkpt lat="45.844556" lon="4.825944"><ele>516.2</ele></trkpt>
+      <trkpt lat="45.843278" lon="4.826222"><ele>503.1</ele></trkpt>
+      <trkpt lat="45.842000" lon="4.826500"><ele>490.0</ele></trkpt>
+      <trkpt lat="45.841000" lon="4.825611"><ele>498.3</ele></trkpt>
+      <trkpt lat="45.840000" lon="4.824722"><ele>506.7</ele></trkpt>
+      <trkpt lat="45.839000" lon="4.823833"><ele>515.0</ele></trkpt>
+      <trkpt lat="45.838000" lon="4.822944"><ele>523.3</ele></trkpt>
+      <trkpt lat="45.837000" lon="4.822056"><ele>531.7</ele></trkpt>
+      <trkpt lat="45.836000" lon="4.821167"><ele>540.0</ele></trkpt>
+      <trkpt lat="45.835000" lon="4.820278"><ele>548.3</ele></trkpt>
+      <trkpt lat="45.834000" lon="4.819389"><ele>556.7</ele></trkpt>
+      <trkpt lat="45.833000" lon="4.818500"><ele>565.0</ele></trkpt>
+      <trkpt lat="45.832167" lon="4.817333"><ele>545.6</ele></trkpt>
+      <trkpt lat="45.831333" lon="4.816167"><ele>526.1</ele></trkpt>
+      <trkpt lat="45.830500" lon="4.815000"><ele>506.7</ele></trkpt>
+      <trkpt lat="45.829667" lon="4.813833"><ele>487.2</ele></trkpt>
+      <trkpt lat="45.828833" lon="4.812667"><ele>467.8</ele></trkpt>
+      <trkpt lat="45.828000" lon="4.811500"><ele>448.3</ele></trkpt>
+      <trkpt lat="45.827167" lon="4.810333"><ele>428.9</ele></trkpt>
+      <trkpt lat="45.826333" lon="4.809167"><ele>409.4</ele></trkpt>
+      <trkpt lat="45.825500" lon="4.808000"><ele>390.0</ele></trkpt>
+      <trkpt lat="45.825222" lon="4.806556"><ele>377.8</ele></trkpt>
+      <trkpt lat="45.824944" lon="4.805111"><ele>365.6</ele></trkpt>
+      <trkpt lat="45.824667" lon="4.803667"><ele>353.3</ele></trkpt>
+      <trkpt lat="45.824389" lon="4.802222"><ele>341.1</ele></trkpt>
+      <trkpt lat="45.824111" lon="4.800778"><ele>328.9</ele></trkpt>
+      <trkpt lat="45.823833" lon="4.799333"><ele>316.7</ele></trkpt>
+      <trkpt lat="45.823556" lon="4.797889"><ele>304.4</ele></trkpt>
+      <trkpt lat="45.823278" lon="4.796444"><ele>292.2</ele></trkpt>
+      <trkpt lat="45.823000" lon="4.795000"><ele>280.0</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

@@ -14,7 +14,9 @@ import json
 import math
 import os
 import re
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from xml.sax.saxutils import escape as xml_escape
 
@@ -649,7 +651,138 @@ def _extract_history_messages(history: List[Any]) -> List[Dict[str, str]]:
     return normalized
 
 
+# --- CATALOGUE DE PARCOURS EXISTANTS (.GPX) ---
+ROUTES_DIR = Path(__file__).resolve().parent / "routes"
+
+
+def _strip_xml_ns(tag: str) -> str:
+    return tag.split("}", 1)[-1] if "}" in tag else tag
+
+
+def parse_gpx_to_route_obj(gpx_xml: str, route_id: str, fallback_name: str = "Parcours GPX") -> Dict[str, Any]:
+    """Convertit un texte GPX 1.1 en objet parcours complet (GeoJSON, stats, profil D+, difficulté)."""
+    root = ET.fromstring(gpx_xml.encode("utf-8"))
+    name = fallback_name
+    desc = ""
+    terrain_hint = ""
+    coords_3d: List[List[float]] = []
+
+    for elem in root.iter():
+        tag = _strip_xml_ns(elem.tag)
+        if tag == "name" and elem.text and name == fallback_name:
+            name = elem.text.strip()
+        elif tag == "desc" and elem.text and not desc:
+            desc = elem.text.strip()
+        elif tag == "type" and elem.text and not terrain_hint:
+            terrain_hint = elem.text.strip().lower()
+        elif tag in ("trkpt", "rtept"):
+            lat = elem.attrib.get("lat")
+            lon = elem.attrib.get("lon")
+            if lat is None or lon is None:
+                continue
+            ele_val = 0.0
+            for child in elem:
+                if _strip_xml_ns(child.tag) == "ele" and child.text:
+                    try:
+                        ele_val = float(child.text.strip())
+                    except ValueError:
+                        ele_val = 0.0
+            coords_3d.append([round(float(lon), 6), round(float(lat), 6), round(ele_val, 1)])
+
+    if len(coords_3d) < 2:
+        raise ValueError("Le fichier GPX doit contenir au moins 2 points.")
+
+    stats, elevation_profile = _compute_stats_and_profile(coords_3d)
+    d_plus = stats["elevation_gain_m"]
+    dist_km = stats["distance_km"]
+
+    terrain = "trail" if ("trail" in terrain_hint or d_plus >= 250) else "route"
+    if d_plus >= 500 or dist_km >= 18:
+        difficulty = "difficile"
+    elif d_plus >= 150 or dist_km >= 9.5:
+        difficulty = "intermediaire"
+    else:
+        difficulty = "facile"
+
+    start_pt = {"lat": coords_3d[0][1], "lon": coords_3d[0][0]}
+    geojson = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "properties": {
+                    "id": route_id,
+                    "name": name,
+                    "terrain": terrain,
+                    "difficulty": difficulty,
+                    "source": "catalog-gpx",
+                    **stats,
+                },
+                "geometry": {
+                    "type": "LineString",
+                    "coordinates": coords_3d,
+                },
+            }
+        ],
+    }
+
+    return {
+        "id": route_id,
+        "name": name,
+        "description": desc or f"Parcours {terrain} de {dist_km} km (+{d_plus} m D+).",
+        "terrain": terrain,
+        "difficulty": difficulty,
+        "source": "catalog-gpx",
+        "source_label": "Catalogue GPX existant",
+        "start": start_pt,
+        "stats": stats,
+        "elevation_profile": elevation_profile,
+        "geojson": geojson,
+        "gpx_xml": gpx_xml,
+    }
+
+
+def load_catalog_routes() -> List[Dict[str, Any]]:
+    """Charge automatiquement tous les fichiers .gpx présents dans backend/routes/."""
+    routes: List[Dict[str, Any]] = []
+    if not ROUTES_DIR.exists():
+        return routes
+
+    for gpx_file in sorted(ROUTES_DIR.glob("*.gpx")):
+        try:
+            xml_text = gpx_file.read_text(encoding="utf-8")
+            route_id = gpx_file.stem
+            route_obj = parse_gpx_to_route_obj(xml_text, route_id, fallback_name=route_id.replace("_", " ").title())
+            routes.append(route_obj)
+        except Exception as e:
+            print(f"[Catalog GPX] Erreur lecture {gpx_file.name}: {e}")
+    return routes
+
+
+class GpxImportRequest(BaseModel):
+    """Import d'un fichier GPX local pour l'afficher sur la carte interactive."""
+    gpx_xml: str
+    filename: Optional[str] = "parcours_importe.gpx"
+
+
 # --- ENDPOINTS ROUTAGE & GPX ---
+@app.get("/routes")
+async def list_catalog_routes():
+    """Retourne tous les parcours existants (.gpx) à afficher et sélectionner sur la carte."""
+    routes = load_catalog_routes()
+    return {"count": len(routes), "routes": routes}
+
+
+@app.post("/routes/parse-gpx")
+async def parse_uploaded_gpx(request: GpxImportRequest):
+    """Parse un fichier .gpx importé par l'utilisateur pour l'afficher sur la carte."""
+    try:
+        stem = Path(request.filename or "import").stem
+        return parse_gpx_to_route_obj(request.gpx_xml, f"import-{stem}", fallback_name=stem)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Fichier GPX invalide : {str(e)}")
+
+
 @app.post("/route/generate")
 async def generate_route_endpoint(request: RouteGenerateRequest):
     """Génère un parcours réel (ORS ou fallback) + profil altimétrique + GPX."""
@@ -694,40 +827,57 @@ async def chat_gateway(request: ChatRequest):
 
     print(f"[AMICI] Incoming -> Model: {model_type} | Msg: {user_msg[:60]}...")
 
-    # 1. Pilotage IA de la carte si demande de parcours détectée
+    # 1. Pilotage IA de la carte : analyse d'un parcours déjà sélectionné OU génération d'un nouveau parcours
     generated_route: Optional[Dict[str, Any]] = None
-    route_intent = _detect_route_intent(user_msg, model_type, request.current_route)
-    if route_intent:
-        # Utilise la position choisie sur la carte (ou Paris par défaut si aucune position envoyée)
-        start_lat = request.location.lat if request.location else 48.8566
-        start_lon = request.location.lon if request.location else 2.3522
-        route_type = "waypoints" if (request.waypoints and len(request.waypoints) > 0) else "loop"
-        generated_route = generate_route_data(
-            start_lat=start_lat,
-            start_lon=start_lon,
-            distance_km=route_intent["distance_km"],
-            terrain=route_intent["terrain"],
-            route_type=route_type,
-            seed=route_intent["seed"],
-            waypoints=request.waypoints,
-            name=route_intent.get("name"),
+    msg_lower = user_msg.lower()
+    analyzing_selected = bool(
+        request.current_route
+        and any(
+            kw in msg_lower
+            for kw in (
+                "ce parcours", "parcours sélectionné", "parcours selectionne",
+                "matériel pour", "materiel pour", "analyse ce", "conseille-moi pour",
+            )
         )
+        and not any(kw in msg_lower for kw in ("crée", "cree", "génère", "genere", "nouvelle boucle", "autre variante", "raccourci", "allonge"))
+    )
 
+    if not analyzing_selected:
+        route_intent = _detect_route_intent(user_msg, model_type, request.current_route)
+        if route_intent:
+            start_lat = request.location.lat if request.location else 45.7772
+            start_lon = request.location.lon if request.location else 4.855
+            route_type = "waypoints" if (request.waypoints and len(request.waypoints) > 0) else "loop"
+            generated_route = generate_route_data(
+                start_lat=start_lat,
+                start_lon=start_lon,
+                distance_km=route_intent["distance_km"],
+                terrain=route_intent["terrain"],
+                route_type=route_type,
+                seed=route_intent["seed"],
+                waypoints=request.waypoints,
+                name=route_intent.get("name"),
+            )
+
+    active_route_for_context = generated_route or (request.current_route if analyzing_selected else None)
     route_context_block = ""
-    if generated_route:
-        st = generated_route["stats"]
+    if active_route_for_context:
+        st = active_route_for_context.get("stats", {})
+        header_tag = (
+            "[PARCOURS GÉNÉRÉ ET AFFICHÉ SUR LA CARTE INTERACTIVE]"
+            if generated_route
+            else "[PARCOURS EXISTANT SÉLECTIONNÉ SUR LA CARTE INTERACTIVE]"
+        )
         route_context_block = (
-            "\n\n[PARCOURS GÉNÉRÉ ET AFFICHÉ SUR LA CARTE INTERACTIVE]\n"
-            f"- Nom : {generated_route['name']}\n"
-            f"- Terrain : {generated_route['terrain']}\n"
-            f"- Distance réelle calculée : {st['distance_km']} km\n"
-            f"- Dénivelé positif (D+) : +{st['elevation_gain_m']} m\n"
-            f"- Dénivelé négatif (D-) : -{st['elevation_loss_m']} m\n"
-            f"- Altitude min / max : {st['elevation_min_m']} m / {st['elevation_max_m']} m\n"
-            f"- Source de routage : {generated_route['source_label']}\n"
-            "- Un bouton 'Télécharger .gpx' est déjà affiché à l'utilisateur.\n"
-            "Consigne : présente ce parcours en t'appuyant sur ces chiffres exacts, "
-            "donne la stratégie d'allure/effort et recommande le matériel adapté (chaussures, textile, hydratation)."
+            f"\n\n{header_tag}\n"
+            f"- Nom : {active_route_for_context.get('name', 'Parcours')}\n"
+            f"- Terrain : {active_route_for_context.get('terrain', 'trail')}\n"
+            f"- Distance : {st.get('distance_km', 0)} km\n"
+            f"- Dénivelé positif (D+) : +{st.get('elevation_gain_m', 0)} m\n"
+            f"- Dénivelé négatif (D-) : -{st.get('elevation_loss_m', 0)} m\n"
+            f"- Altitude min / max : {st.get('elevation_min_m', 0)} m / {st.get('elevation_max_m', 0)} m\n"
+            "Consigne : appuie-toi sur ces chiffres exacts pour recommander l'allure/gestion d'effort "
+            "et le matériel adapté (chaussures, textile, hydratation, sécurité)."
         )
 
     enriched_user_msg = f"{user_msg}{route_context_block}".strip()
@@ -794,18 +944,32 @@ async def chat_gateway(request: ChatRequest):
 
     # --- CAS 3 : GEMINI (Google) ---
     if not GOOGLE_API_KEY:
-        if generated_route:
-            st = generated_route["stats"]
+        if active_route_for_context:
+            st = active_route_for_context.get("stats", {})
+            terrain_r = active_route_for_context.get("terrain", "route")
+            dist_r = float(st.get("distance_km", 0) or 0)
+            dplus_r = int(st.get("elevation_gain_m", 0) or 0)
+            shoes_tip = (
+                "Chaussures **trail** à crampons polyvalents (3,5–5 mm) et bon maintien cheville"
+                if terrain_r == "trail" or dplus_r >= 250
+                else "Chaussures **route** confortables avec amorti adapté à la distance"
+            )
+            hydro_tip = (
+                "Gilet d'hydratation (2 × 500 ml + coupe-vent léger + ravitaillement énergétique)"
+                if dist_r >= 12 or dplus_r >= 350
+                else "Flasque 250–500 ml ou ceinture légère selon la température"
+            )
             return {
                 "response": (
-                    f"### {generated_route['name']}\n\n"
-                    f"Votre itinéraire a été généré et affiché sur la carte interactive :\n"
-                    f"- **Distance** : {st['distance_km']} km\n"
-                    f"- **Dénivelé** : +{st['elevation_gain_m']} m D+ / -{st['elevation_loss_m']} m D-\n"
-                    f"- **Altitude** : {st['elevation_min_m']} m à {st['elevation_max_m']} m\n"
-                    f"- **Source** : {generated_route['source_label']}\n\n"
-                    f"Vous pouvez télécharger le fichier `.gpx` directement ci-dessous ou ajuster le point de départ sur la carte.\n"
-                    f"*(Ajoutez `GOOGLE_API_KEY` dans `.env` pour activer l'analyse détaillée Gemini et la checklist matériel.)*"
+                    f"### {active_route_for_context.get('name', 'Parcours sélectionné')}\n\n"
+                    f"- **Distance** : {dist_r} km\n"
+                    f"- **Dénivelé** : +{dplus_r} m D+ / -{st.get('elevation_loss_m', 0)} m D-\n"
+                    f"- **Altitude** : {st.get('elevation_min_m', 0)} m à {st.get('elevation_max_m', 0)} m\n\n"
+                    f"### Matériel recommandé\n"
+                    f"- **Chaussures** : {shoes_tip}\n"
+                    f"- **Hydratation & portage** : {hydro_tip}\n"
+                    f"- **Sécurité** : téléphone chargé avec la trace `.gpx`, veste adaptée à la météo.\n\n"
+                    f"*(Ajoutez `GOOGLE_API_KEY` dans `.env` pour activer les conseils complets personnalisés par Gemini.)*"
                 ),
                 "route": generated_route,
             }

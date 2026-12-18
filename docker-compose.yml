@@ -1,5 +1,4 @@
 # @file docker-compose.yml
-version: '3.8'
 
 services:
   # @brief Service backend (API Gateway Python + Moteur d'Itinéraires & GPX)
@@ -13,11 +12,11 @@ services:
       - ./backend:/app
     environment:
       # 1. Clé API Google Gemini (dans .env)
-      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
       - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
 
       # 2. Clé API OpenRouteService (optionnelle : sans clé, fallback OSRM/démo automatique)
-      - ORS_API_KEY=${ORS_API_KEY}
+      - ORS_API_KEY=${ORS_API_KEY:-}
 
       # 3. Adresse interne du service Ollama
       - OLLAMA_HOST=http://chatbot-llm:11434
